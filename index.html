@@ -255,6 +255,9 @@
 @media(min-width:1024px){#toolsPanel.open{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #toolsPanel>button,#toolsPanel>label{width:100%;min-height:46px;justify-content:flex-start;text-align:right;white-space:normal;line-height:1.3;padding:.55rem .75rem;font-size:12.5px}
 
+.pv-pane-off{display:none!important}
+.pv-seg-btn .pv-badge{background:var(--pv-orange);color:#fff}
+.pv-seg-btn--on .pv-badge{background:#fff;color:var(--pv-navy)}
 @media (prefers-reduced-motion:reduce){.pv-status-dot{animation:none!important}.pv-tabs{scroll-behavior:auto}.product-card{transition:none}}
 </style>
 <body class="min-h-screen flex flex-col bg-[#F6F7FB] text-slate-900 selection:bg-[#EA8223]/20 selection:text-[#262A5B]">
@@ -268,7 +271,6 @@
           <h1 class="pv-title"><svg class="pv-paw" viewBox="0 0 24 24" aria-hidden="true"><g fill="#EA8223"><ellipse cx="5.6" cy="10.4" rx="2.1" ry="2.8"/><ellipse cx="9.9" cy="5.7" rx="2.1" ry="2.9"/><ellipse cx="15.1" cy="5.7" rx="2.1" ry="2.9"/><ellipse cx="19.4" cy="10.4" rx="2.1" ry="2.8"/><path d="M12.5 11c-3.2 0-6.3 3.6-6.3 6.3 0 2 1.6 3 3.5 3 1 0 2-.5 2.8-.5s1.8.5 2.8.5c1.9 0 3.5-1 3.5-3 0-2.7-3.1-6.3-6.3-6.3z"/></g></svg><span dir="ltr">Provets Petshop</span></h1>
         </div>
         <div class="pv-topbar-end">
-          <button type="button" onclick="lockNow()" class="pv-lock" title="قفل الأقسام المحمية" aria-label="قفل الأقسام المحمية"><span id="lockBtnLabel">🔒</span></button>
           <span id="pvStatusPill" class="pv-status pv-status--off" role="status" aria-live="polite"><span id="pvStatusDot" class="pv-status-dot"></span><span id="pvStatusText">جارٍ التحميل…</span></span>
         </div>
       </div>
@@ -276,6 +278,7 @@
       <nav class="pv-tabs" aria-label="التنقل الرئيسي">
         <button type="button" id="tab-btn-stock" onclick="switchTab('stock')" class="nav-tab pv-tab pv-tab--active" aria-current="page"><span>📦 المخزن والبيع</span><span id="nav-badge-skus" class="pv-badge num-ltr"></span></button>
         <button type="button" id="tab-btn-movements" onclick="switchTab('movements')" class="nav-tab pv-tab"><span>🧾 الحركات</span><span id="nav-badge-movements" class="pv-badge num-ltr"></span></button>
+        <button type="button" id="tab-btn-inventory" onclick="switchTab('inventory')" class="nav-tab pv-tab"><span>📋 الجرد</span></button>
         <button type="button" id="tab-btn-profits" onclick="switchTab('profits')" class="nav-tab pv-tab"><span>💰 الأرباح والتقييم</span></button>
         <button type="button" id="tab-btn-expiry" onclick="switchTab('expiry')" class="nav-tab pv-tab"><span>⏳ متابعة الصلاحيات</span><span id="nav-badge-expiry" class="pv-badge pv-badge--warn num-ltr"></span></button>
         <button type="button" id="tab-btn-settings" onclick="switchTab('settings')" class="nav-tab pv-tab"><span>⚙️ الإعدادات والأدوات</span></button>
@@ -404,6 +407,10 @@
     <!-- التبويب 2: حركة المخزن (اللي جه واللي خرج)                            -->
     <!-- ===================================================================== -->
     <section id="view-movements" class="space-y-6 hidden">
+      <div id="movSubTabs" class="pv-seg" style="align-self:flex-start">
+        <button type="button" id="movSubBtn-main" onclick="setMovSubTab('main')" class="pv-seg-btn pv-seg-btn--on">🧾 سجل الحركات</button>
+        <button type="button" id="movSubBtn-audit" onclick="setMovSubTab('audit')" class="pv-seg-btn">✏️ سجل التعديلات والتراجع <span id="auditCountBadge" class="pv-badge num-ltr"></span></button>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         <!-- نموذج 1: تسجيل وارد جديد (اللي جه للمخزن) -->
@@ -428,7 +435,7 @@
           <select id="inProductSelect" onchange="onSelectInProduct()" required="" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F6F7FB] focus:bg-white focus:border-[#059669] text-sm font-bold text-slate-800 outline-none cursor-pointer"><option value="">-- اختر المنتج الوارد --</option><option value="PRD-1796749530282-788">Royal canin digestive care — 85 جم — (المتاح: 12 | شراء: 116.00 | بيع: 145.00)</option><option value="PRD-1796656561512-77">Cat toy لعبة قطط بعصاية — (المتاح: 8 | شراء: 42.00 | بيع: 70.00)</option><option value="PRD-1796654329008-989">Cats choice treat stick تريتس قطط ستيك واحد — (المتاح: 39 | شراء: 18.00 | بيع: 30.00)</option><option value="PRD-1796565909661-228">Mera cat dry food دراي ميرا كات نص كيلو سايب — 0.5 كجم — (المتاح: 10 | شراء: 124.80 | بيع: 160.00)</option><option value="PRD-1796501177488-800">Pure fillets grilled chicken  treats — 30 جم — (المتاح: 1 | شراء: 90.00 | بيع: 150.00)</option><option value="PRD-1796500981593-969">Whiskas anti-hairball treats تريتس قطط ضد كور الشعر — 50 جم — (المتاح: 1 | شراء: 177.00 | بيع: 295.00)</option><option value="PRD-1796488167538-695">Whiskas kitten treats تريتس كيتن — 50 جم — (المتاح: 2 | شراء: 177.00 | بيع: 295.00)</option><option value="PRD-1796485152341-997">Vea treat for cat cookies تريتس قطط كوكيز — 80 جم — (المتاح: 2 | شراء: 90.00 | بيع: 150.00)</option><option value="PRD-1796484790922-207">Purina adventuros treats تريتس كلاب شركة بيورينا — 115 جم — (المتاح: 1 | شراء: 225.00 | بيع: 375.00)</option><option value="PRD-1796484130728-800">صديري كلاب xl — (المتاح: 1 | شراء: 270.00 | بيع: 450.00)</option><option value="PRD-1796484017568-383">Sweatshirt dogs سويتشيرت كلاب — (المتاح: 1 | شراء: 210.00 | بيع: 350.00)</option><option value="PRD-1796483755647-226">بلوفر قطط cat sweatshirt — (المتاح: 1 | شراء: 210.00 | بيع: 350.00)</option><option value="PRD-1796483121080-808">شنطة قطط بلاستك cat carrier bag — (المتاح: 1 | شراء: 1,050.00 | بيع: 1,750.00)</option><option value="PRD-1796481685141-189">شنطة قطط قماش cat bag carrier — (المتاح: 2 | شراء: 780.00 | بيع: 1,300.00)</option><option value="PRD-1796481221341-570">عضاضة قطط bioline — (المتاح: 1 | شراء: 120.00 | بيع: 200.00)</option><option value="PRD-1796473052295-707">كمامة بلاستك كبيرة large plastic muzzle — (المتاح: 1 | شراء: 120.00 | بيع: 200.00)</option><option value="PRD-1796472802459-530">صوابع لتنظيف الأسنان ١٠ قطع — (المتاح: 1 | شراء: 60.00 | بيع: 100.00)</option><option value="PRD-1796472434652-969">Nunbell ball كورة — (المتاح: 3 | شراء: 54.00 | بيع: 90.00)</option><option value="PRD-1796472232133-994">Nunbell muzzle size 4 large   كمامة قماش مقاس ٤ كبير — (المتاح: 3 | شراء: 180.00 | بيع: 300.00)</option><option value="PRD-1796472157525-874">Nunbell muzzle size 3 medium   كمامة قماش مقاس ٣ وسط — (المتاح: 5 | شراء: 162.00 | بيع: 270.00)</option><option value="PRD-1796472073532-89">Nunbell muzzle size 2 small  كمامة مقاس ٢ صغيرة — (المتاح: 3 | شراء: 150.00 | بيع: 250.00)</option><option value="PRD-1796468222391-559">Bioline catnip spray 15ml كات نب سبراي — 15 مل — (المتاح: 2 | شراء: 90.00 | بيع: 150.00)</option><option value="PRD-1796424391702-89">Nunbell pet nursing bottle ببرونة رضاعة للجراوي — (المتاح: 2 | شراء: 102.00 | بيع: 170.00)</option><option value="PRD-1796424306773-586">Pill gun blue مسدس دوا — (المتاح: 4 | شراء: 90.00 | بيع: 150.00)</option><option value="PRD-1796424012322-975">Pill gun nunbell مسدس دوا — (المتاح: 0 | شراء: 150.00 | بيع: 250.00)</option><option value="PRD-1796423941194-271">لعبة فار للقطط nunbell — (المتاح: 4 | شراء: 90.00 | بيع: 150.00)</option><option value="PRD-1796423843378-541">عضاضة كورة nunbell — (المتاح: 4 | شراء: 96.00 | بيع: 160.00)</option><option value="PRD-1796423737024-581">لعبة nunbell pet ball launcher — (المتاح: 1 | شراء: 129.00 | بيع: 215.00)</option><option value="PRD-1796423640261-760">لعبة كلاب بطة nunbell — (المتاح: 1 | شراء: 300.00 | بيع: 500.00)</option><option value="PRD-1796423535682-860">عضمة كبيرة  nunbell chew toy big — (المتاح: 4 | شراء: 132.00 | بيع: 220.00)</option><option value="PRD-1796423430810-798">عضمة صغيرة  nunbell chew bone small — (المتاح: 4 | شراء: 120.00 | بيع: 200.00)</option><option value="PRD-1796423284273-541">Treats sticks for dogs تريتس ستيكس للكلاب — (المتاح: 0 | شراء: 42.00 | بيع: 70.00)</option><option value="PRD-1796423227893-749">قصافة  nunbell — (المتاح: 8 | شراء: 120.00 | بيع: 200.00)</option><option value="PRD-1796423095301-323">قصافة + مبرد — (المتاح: 1 | شراء: 54.00 | بيع: 90.00)</option><option value="PRD-1796423041101-72">قصافة + مبرد — (المتاح: 3 | شراء: 114.00 | بيع: 190.00)</option><option value="PRD-1796422862810-679">مشط — (المتاح: 5 | شراء: 90.00 | بيع: 150.00)</option><option value="PRD-1796422786086-615">جلافز جرومينج grooming gloves — (المتاح: 3 | شراء: 120.00 | بيع: 200.00)</option><option value="PRD-1796422696963-967">فرشة بزرار — (المتاح: 2 | شراء: 66.00 | بيع: 110.00)</option><option value="PRD-1796422588165-193">فرشة جراى*أزرق — (المتاح: 1 | شراء: 75.00 | بيع: 125.00)</option><option value="PRD-1796422531725-851">فرشة pet comb — (المتاح: 2 | شراء: 75.00 | بيع: 125.00)</option><option value="PRD-1796422439480-345">فرشة nunbell كبيرة — (المتاح: 1 | شراء: 150.00 | بيع: 250.00)</option><option value="PRD-1796422246847-22">فرشة nunbell صغيرة — (المتاح: 2 | شراء: 102.00 | بيع: 170.00)</option><option value="PRD-1796408733812-756">Nunbell catnip tube أنبوبة كات نب — (المتاح: 1 | شراء: 120.00 | بيع: 200.00)</option><option value="PRD-1796408586281-153">Nunbell catnip balls كور كات نب — (المتاح: 2 | شراء: 108.00 | بيع: 180.00)</option><option value="PRD-1796408254944-66">Bioline catnip jar كات نب برطمان — (المتاح: 2 | شراء: 120.00 | بيع: 200.00)</option><option value="PRD-1796407687188-45">Cat carrier box بوكس قطط — (المتاح: 8 | شراء: 270.00 | بيع: 450.00)</option><option value="PRD-1796407534016-40">Litter box ليتر بوكس — (المتاح: 12 | شراء: 72.00 | بيع: 120.00)</option><option value="PRD-1796310702341-140">Airohome spray سبراي حشرات للمنزل — 450 مل — (المتاح: 1 | شراء: 136.00 | بيع: 170.00)</option><option value="PRD-1796310621634-929">Omnigaurd flea&amp;tick spray 30ml  سبراي للحشرات صغير — 30 مل — (المتاح: 9 | شراء: 80.00 | بيع: 100.00)</option><option value="PRD-1796310542021-599">Omnigaurd flea&amp;tick spray 125ml  سبراي للحشرات كبير — 125 مل — (المتاح: 4 | شراء: 136.00 | بيع: 170.00)</option><option value="PRD-1796310403848-527">Omnigaurd shampoo 250ml  شامبو اومني جارد — 250 مل — (المتاح: 3 | شراء: 136.00 | بيع: 170.00)</option><option value="PRD-1796310303030-500">Pets republic Dry shampoo powder 500g  دراي شامبو باودر كبير — 500 جم — (المتاح: 6 | شراء: 110.00 | بيع: 170.00)</option><option value="PRD-1796310071039-375">Shampet Dry shampoo powder banana 200g  دراي شامبو باودر — 200 جم — (المتاح: 1 | شراء: 136.00 | بيع: 170.00)</option><option value="PRD-1796309956658-564">Pets republic caramel Dry shampoo powder 200ml دراي شامبو باودر — 200 مل — (المتاح: 4 | شراء: 90.00 | بيع: 140.00)</option><option value="PRD-1796309839239-702">Pets republic antibacterial spray 250ml سبراي — 250 مل — (المتاح: 2 | شراء: 190.00 | بيع: 300.00)</option><option value="PRD-1796309754061-86">Pets republic Tangle removal spray  سبراي — 250 مل — (المتاح: 1 | شراء: 165.00 | بيع: 240.00)</option><option value="PRD-1796309607385-768">Pets republic Dry shampoo FOAM 520ml فووم — 520 مل — (المتاح: 3 | شراء: 165.00 | بيع: 250.00)</option><option value="PRD-1796309461590-625">Pets republic dry shampoo FOAM  250ml فوووم — 250 مل — (المتاح: 4 | شراء: 110.00 | بيع: 170.00)</option><option value="PRD-1796309068475-240">Valiant shampoo 220ml شامبو — 220 مل — (المتاح: 10 | شراء: 150.00 | بيع: 300.00)</option><option value="PRD-1796308808074-333">Pets republic  5 in 1 shampoo 500 ml شامبو — 500 مل — (المتاح: 7 | شراء: 165.00 | بيع: 250.00)</option><option value="PRD-1796308710729-106">MiraPaws shampoo 250ml شامبو — 250 مل — (المتاح: 9 | شراء: 160.00 | بيع: 200.00)</option><option value="PRD-1796308284226-180">Pets Republic perfum pink candy  برفيوم — 250 مل — (المتاح: 1 | شراء: 135.00 | بيع: 200.00)</option><option value="PRD-1796153868307-921">طوق كلاب صغير — (المتاح: 1 | شراء: 60.00 | بيع: 100.00)</option><option value="PRD-1796153753445-585">طوق قطط nobilus — (المتاح: 7 | شراء: 30.00 | بيع: 50.00)</option><option value="PRD-1796153501997-370">جاروف قطط  كبير nunbell — (المتاح: 1 | شراء: 57.00 | بيع: 95.00)</option><option value="PRD-1796153427328-109">جاروف قطط — (المتاح: 6 | شراء: 30.00 | بيع: 50.00)</option><option value="PRD-1796153299694-40">Food elite cat dry food نص كيلو سايب فود إيليت — 0.5 كجم — (المتاح: 28 | شراء: 109.20 | بيع: 140.00)</option><option value="PRD-1796152945682-148">La Mito نص كيلو سايب لا ميتو — 0.5 كجم — (المتاح: 20 | شراء: 124.80 | بيع: 160.00)</option><option value="PRD-1796152562341-136">Happy cat adult   نص كيلو سايب هابي كات — 0.5 كجم — (المتاح: 4 | شراء: 140.40 | بيع: 180.00)</option><option value="PRD-1796150433285-853">طوق قطط بأجراس — (المتاح: 15 | شراء: 18.00 | بيع: 30.00)</option><option value="PRD-1796150160255-955">طوق كلاب مقاس كبير — (المتاح: 1 | شراء: 66.00 | بيع: 110.00)</option><option value="PRD-1796149603886-457">طوق جلد كلاب صغير — (المتاح: 25 | شراء: 30.00 | بيع: 50.00)</option><option value="PRD-1796149335913-523">طوق كلاب  مقاس ميديم M — (المتاح: 0 | شراء: 90.00 | بيع: 150.00)</option><option value="PRD-1796149238063-845">Flexi leesh M (8m)  ليش ٨ متر — (المتاح: 1 | شراء: 900.00 | بيع: 1,500.00)</option><option value="PRD-1796148975951-441">Flexi leesh  S  ( 5m ) ليش ٥ متر — (المتاح: 0 | شراء: 570.00 | بيع: 950.00)</option><option value="PRD-1796148896437-107">Flexi  leesh xs (3m)   ليش ٣ متر — (المتاح: 2 | شراء: 450.00 | بيع: 750.00)</option><option value="PRD-1796147420808-580">Germany pads باد  قطعة واحدة — (المتاح: 30 | شراء: 7.67 | بيع: 20.00)</option><option value="PRD-1796147237928-817">Germany pads pack باد جيرماني — 30 قطعة — (المتاح: 20 | شراء: 230.00 | بيع: 450.00)</option><option value="PRD-1796146974029-18">Roza cat 5L رمل روزا كات — 5 لتر — (المتاح: 0 | شراء: 75.00 | بيع: 100.00)</option><option value="PRD-1796146866038-975">Tia gold 5L رمل تيا جولد — 5 لتر — (المتاح: 0 | شراء: 55.00 | بيع: 100.00)</option><option value="PRD-1796146673066-741">Vita max  10L رمل فيتا ماكس — 10 لتر — (المتاح: 3 | شراء: 110.00 | بيع: 140.00)</option><option value="PRD-1796146548980-875">Vita max  5L رمل فيتاماكس — 5 لتر — (المتاح: 14 | شراء: 55.00 | بيع: 75.00)</option><option value="PRD-1796146376540-799">Proline lavander 5L رمل برولاين — 5 لتر — (المتاح: 1 | شراء: 120.00 | بيع: 150.00)</option><option value="PRD-1796146298360-642">Proline lavander 10L رمل برولاين — 10 لتر — (المتاح: 1 | شراء: 235.00 | بيع: 290.00)</option><option value="PRD-1796145661114-869">Benty sandy lavander 5L رمل بنتي ساندي — 5 لتر — (المتاح: 7 | شراء: 115.00 | بيع: 150.00)</option><option value="PRD-1796145476198-813">Migato cat litter 5L رمل ميجاتو — 5 لتر — (المتاح: 21 | شراء: 110.00 | بيع: 160.00)</option><option value="PRD-1796145024840-203">Migato cat litter 10L رمل ميجاتو — 10 لتر — (المتاح: 14 | شراء: 118.00 | بيع: 290.00)</option><option value="PRD-1796144218263-665">Bonita kitten chicken can بونيتا كيتن كانز — 400 جم — (المتاح: 3 | شراء: 70.00 | بيع: 100.00)</option><option value="PRD-1796143891916-456">Bonita adult  can بونيتا أدلت كانز — 400 جم — (المتاح: 10 | شراء: 70.00 | بيع: 100.00)</option><option value="PRD-1796143700909-332">Bewi cat can بيوي كانز — 400 جم — (المتاح: 3 | شراء: 132.00 | بيع: 165.00)</option><option value="PRD-1796143463355-480">Leonardo cat beef can ليوناردو كانز — 400 جم — (المتاح: 3 | شراء: 160.00 | بيع: 200.00)</option><option value="PRD-1796143319460-350">Leonardo cat  duck can ليوناردو كانز — 200 جم — (المتاح: 1 | شراء: 88.00 | بيع: 110.00)</option><option value="PRD-1796143020978-673">Felix chicken pouch ظرف فيلكس — 85 جم — (المتاح: 9 | شراء: 45.00 | بيع: 55.00)</option><option value="PRD-1796142120633-568">Procat Adult pouch بروكات أدلت ظرف — 100 جم — (المتاح: 23 | شراء: 35.00 | بيع: 45.00)</option><option value="PRD-1796141721864-533">Procat kitten  pouch بروكات كيتن ظرف — 100 جم — (المتاح: 8 | شراء: 35.00 | بيع: 45.00)</option><option value="PRD-1796141508139-715">Procat kitten can بروكات كانز كيتن — 415 جم — (المتاح: 4 | شراء: 60.00 | بيع: 80.00)</option><option value="PRD-1796140920541-983">ProCat adult can بروكات كانز — 415 جم — (المتاح: 34 | شراء: 60.00 | بيع: 80.00)</option><option value="PRD-1796140577437-879">Prodog puppy chicken can برودوج بابي كانز — 415 جم — (المتاح: 7 | شراء: 60.00 | بيع: 80.00)</option><option value="PRD-1796140257738-467">Prodog Adult can برودوج كانز — 415 جم — (المتاح: 16 | شراء: 60.00 | بيع: 80.00)</option><option value="PRD-1796140013026-427">Royal canin hepatic can كانز رويال هيباتك — 420 جم — (المتاح: 2 | شراء: 384.00 | بيع: 480.00)</option><option value="PRD-1796139763192-32">Royal canin puppy mini pouch ظرف رويال بابي — 85 جم — (المتاح: 11 | شراء: 116.00 | بيع: 145.00)</option><option value="PRD-1796139225623-948">Royal canin Hair Ball pouch ظرف رويال — 85 جم — (المتاح: 0 | شراء: 124.00 | بيع: 155.00)</option><option value="PRD-1796139102286-314">Royal canin hair&amp;skin pouch ظرف رويال — 85 جم — (المتاح: 7 | شراء: 124.00 | بيع: 155.00)</option><option value="PRD-1796138979767-854">Royal canin renal wet with chicken pouch ظرف رويال رينال — 85 جم — (المتاح: 177 | شراء: 108.00 | بيع: 135.00)</option><option value="PRD-1796138664556-247">Royal canin urinary s/o wet pouch ظرف رويال يوريناري — 85 جم — (المتاح: 37 | شراء: 108.00 | بيع: 135.00)</option><option value="PRD-1796133936035-186">Alpha adult dog  كيلو سايب ألفا كلاب — 1 كجم — (المتاح: 5 | شراء: 63.75 | بيع: 100.00)</option><option value="PRD-1796133717586-358">Alpha dog adult 10 kg ألفا كلاب — 10 كجم — (المتاح: 4 | شراء: 670.00 | بيع: 890.00)</option><option value="PRD-1796133650301-913">Alpha dog adult 20kg ألفا كلاب — 20 كجم — (المتاح: 1 | شراء: 1,275.00 | بيع: 1,700.00)</option><option value="PRD-1796133275156-517">Alpha cat نص كيلو سايب ألفا قطط — 0.5 كجم — (المتاح: 4 | شراء: 55.25 | بيع: 90.00)</option><option value="PRD-1796133044442-518">Alpha cat  كيلو سايب ألفا قطط — 1 كجم — (المتاح: 7 | شراء: 110.50 | بيع: 170.00)</option><option value="PRD-1796132733870-36">Alpha cats 20kg دراي ألفا قطط — 20 كجم — (المتاح: 2 | شراء: 2,210.00 | بيع: 2,950.00)</option><option value="PRD-1796132493584-879">Alpha kitten 1kg دراي ألفا كيتن — 1 كجم — (المتاح: 12 | شراء: 150.00 | بيع: 200.00)</option><option value="PRD-1796131028618-613">Bewi cat delicates نص كيلو سايب بيوي — 0.5 كجم — (المتاح: 3 | شراء: 114.40 | بيع: 175.00)</option><option value="PRD-1796130913724-406">Bewi cat delicates  كيلو سايب بيوي — 1 كجم — (المتاح: 12 | شراء: 228.80 | بيع: 350.00)</option><option value="PRD-1796129946335-840">Bewi cat delicates 1kg بيوي — 1 كجم — (المتاح: 3 | شراء: 288.00 | بيع: 360.00)</option><option value="PRD-1796129680638-731">Bewi cat Adult sterilised 1kg  بيوي — 1 كجم — (المتاح: 0 | شراء: 288.00 | بيع: 360.00)</option><option value="PRD-1796129402491-593">Belcando puppy Granula-Start 1kg بيلكاندو — 1 كجم — (المتاح: 2 | شراء: 800.00 | بيع: 1,000.00)</option><option value="PRD-1796129134806-448">Belcando puppy gf poultry1kg  بيلكاندو — 1 كجم — (المتاح: 1 | شراء: 600.00 | بيع: 750.00)</option><option value="PRD-1796128835961-70">CATCOTY cat dry food 1kg كاتكوتي دراي فود — 1 كجم — (المتاح: 1 | شراء: 99.00 | بيع: 150.00)</option><option value="PRD-1796128493380-894">One  cat dry food 1kg دراي فود وان — 1 كجم — (المتاح: 10 | شراء: 68.00 | بيع: 85.00)</option><option value="PRD-1796128190801-831">Caviara urinary adult with chicken cat 1.5kg كافيارا — 1.5 كجم — (المتاح: 1 | شراء: 1,160.00 | بيع: 1,450.00)</option><option value="PRD-1796127966217-525">Caviara Adult with chicken cat 1.5kg كافيارا — 1.5 كجم — (المتاح: 2 | شراء: 840.00 | بيع: 1,050.00)</option><option value="PRD-1796127588608-33">Caviara Adult medium &amp; large chicken 2kg كافيارا — 2 كجم — (المتاح: 0 | شراء: 720.00 | بيع: 900.00)</option><option value="PRD-1796127377494-578">Proplan urinary dog 3kg بروبلان — 3 كجم — (المتاح: 0 | شراء: 2,444.00 | بيع: 3,055.00)</option><option value="PRD-1796126471263-384">Virbac Adult large &amp; Medium 16kg فيرباك — 16 كجم — (المتاح: 2 | شراء: 6,163.00 | بيع: 7,705.00)</option><option value="PRD-1796125935722-692">Virbac Kitten Pre Neutered 400gm فيرباك — 400 جم — (المتاح: 2 | شراء: 552.00 | بيع: 690.00)</option><option value="PRD-1796125028332-43">Virbac puppy Small &amp; Toy 1.5kg فيرباك — 1.5 كجم — (المتاح: 2 | شراء: 1,196.00 | بيع: 1,495.00)</option><option value="PRD-1796123975499-908">Royal canin sterilised 400g رويال — 400 جم — (المتاح: 0 | شراء: 356.00 | بيع: 445.00)</option><option value="PRD-1796121326096-963">Virbac Adult Small &amp; Toy 1.5kg فيرباك — 1.5 كجم — (المتاح: 2 | شراء: 1,104.00 | بيع: 1,380.00)</option><option value="PRD-1796121050993-877">Hill's cat Digestive Care i/d هيلز — 1.5 كجم — (المتاح: 2 | شراء: 1,423.50 | بيع: 1,825.00)</option><option value="PRD-1796120815691-662">Hill's cat Urinary care s/d 1.5kg هيلز — 1.5 كجم — (المتاح: 1 | شراء: 1,536.60 | بيع: 1,970.00)</option><option value="PRD-1796120511926-45">Hill's Dog Adult 1-6 Small &amp; Mini 1.5kg هيلز — 1.5 كجم — (المتاح: 1 | شراء: 811.20 | بيع: 1,040.00)</option><option value="PRD-1796120320981-957">Hill's Dog  Derm Complete 1.5kg هيلز — 1.5 كجم — (المتاح: 1 | شراء: 1,517.10 | بيع: 1,945.00)</option><option value="PRD-1796075202401-785">Royal canin dog Diabetic 1.5kg رويال — 1.5 كجم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796075145637-606">Royal canin gastrointestinal (High Fiber) — 2 كجم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796075069144-728">Royal canin dog gastrointestinal (Low Fat) 1.5kg رويال — 1.5 كجم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796075019331-733">Royal canin dog gastrointestinal 2kg رويال جاسترو — 2 كجم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796074928769-772">Royal canin cat Diabetic 1.5kg رويال — 1.5 كجم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796074557008-364">Royal canin sterilised 2kg رويال — 2 كجم — (المتاح: 1 | شراء: 1,480.00 | بيع: 1,850.00)</option><option value="PRD-1796074505194-943">Royal canin persian kitten 400g رويال — 400 جم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796074449795-511">Royal canin persian 400g رويال — 400 جم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796074241835-600">Royal canin cats gastrointestinal (Fiber Response) 2kg رويال فايبر ريسبونس — 2 كجم — (المتاح: 0 | شراء: 0.00 | بيع: 0.00)</option><option value="PRD-1796074093746-463">Royal canin cats gastrointestinal 400gm رويال جاسترو — 400 جم — (المتاح: 4 | شراء: 512.00 | بيع: 640.00)</option><option value="PRD-1796074041108-461">Royal canin cats gastrointestinal 2kg رويال جاسترو — 2 كجم — (المتاح: 1 | شراء: 2,040.00 | بيع: 2,550.00)</option><option value="PRD-1796073935464-400">Royal canin urinary s/o 400g رويال — 400 جم — (المتاح: 2 | شراء: 472.00 | بيع: 590.00)</option><option value="PRD-1796073883152-765">Royal canin urinary s/o 1.5kg  رويال — 1.5 كجم — (المتاح: 2 | شراء: 1,536.00 | بيع: 1,920.00)</option><option value="PRD-1796073760819-355">Royal canin Renal 2kg رويال رينال — 2 كجم — (المتاح: 4 | شراء: 2,288.00 | بيع: 2,860.00)</option></select>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-extrabold text-[#262A5B] mb-1">الكمية الواردة (+) *</label>
                 <input type="number" id="inQty" min="0.01" step="any" value="1" required="" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-[#059669] outline-none focus:border-[#059669]">
@@ -436,6 +443,10 @@
               <div>
                 <label class="block text-xs font-extrabold text-[#262A5B] mb-1">سعر شراء القطعة (ج.م)</label>
                 <input type="number" id="inUnitCost" min="0" step="any" placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#059669]">
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-[#262A5B] mb-1">سعر البيع الجديد (اختياري)</label>
+                <input type="number" id="inNewSell" min="0" step="any" placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#059669]">
               </div>
               <div>
                 <label class="block text-xs font-extrabold text-[#262A5B] mb-1">التاريخ *</label>
@@ -3070,6 +3081,26 @@
           </table>
         </div>
       </div>
+      <!-- سجل التعديلات والتراجع (Audit Log) -->
+      <div id="auditPanel" class="pv-pane-off bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#262A5B]">سجل التعديلات والتراجع</h3>
+            <p class="text-xs text-slate-500 mt-0.5">كل حركة تم تعديلها أو التراجع عنها، مع القيمة القديمة والجديدة واسم الحساب المنفّذ.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="auditTypeFilter" onchange="renderAuditLog()" class="pv-select" aria-label="نوع العملية">
+              <option value="ALL">الكل</option>
+              <option value="EDIT">التعديلات فقط</option>
+              <option value="UNDO">التراجع / الحذف فقط</option>
+              <option value="PRICE">تحديث الأسعار فقط</option>
+            </select>
+            <input type="text" id="auditSearch" oninput="renderAuditLog()" placeholder="ابحث باسم الصنف أو الحساب..." class="pv-title-input" style="min-height:38px;width:14rem;font-size:12.5px">
+          </div>
+        </div>
+        <div id="auditList" class="divide-y divide-slate-100"></div>
+      </div>
+
     </section>
 
     <!-- ===================================================================== -->
@@ -5025,6 +5056,48 @@
         </div></div>
     </section>
 
+
+    <!-- ===================================================================== -->
+    <!-- التبويب: الجرد (مطابقة وإظهار العجز فقط — لا يغيّر المخزون)            -->
+    <!-- ===================================================================== -->
+    <section id="view-inventory" class="pv-view hidden">
+      <div class="pv-panel">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="pv-h2" style="margin:0">📋 جرد المخزون</h2>
+            <p class="text-[11px] font-bold text-slate-500 mt-0.5">للمطابقة والمراجعة فقط — لا يغيّر كميات المخزون. أرقام العدّ تُحفظ على هذا الجهاز.</p>
+          </div>
+          <button type="button" onclick="resetStocktake()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#E11D48] border border-rose-200 text-xs font-extrabold cursor-pointer">تصفير العدّ</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <div class="rounded-xl bg-[#EEF0F8] px-3 py-2"><div class="text-[11px] font-bold text-slate-500">الأصناف المعدودة</div><div id="invCounted" class="text-lg font-extrabold text-[#262A5B] num-ltr">0 / 0</div></div>
+          <div class="rounded-xl bg-rose-50 px-3 py-2"><div class="text-[11px] font-bold text-slate-500">أصناف بها عجز</div><div id="invShort" class="text-lg font-extrabold text-[#E11D48] num-ltr">0</div></div>
+        </div>
+        <div class="pv-searchrow" style="margin-top:.7rem">
+          <div class="pv-search">
+            <svg class="pv-search-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="invSearch" dir="auto" oninput="renderInventoryView()" placeholder="ابحث في الأصناف..." autocomplete="off" class="pv-search-input">
+          </div>
+        </div>
+        <div class="pv-options" style="border-top:0;padding-top:0">
+          <div class="pv-seg">
+            <button type="button" id="invFilter-ALL" onclick="setInvFilter('ALL')" class="pv-seg-btn pv-seg-btn--on">الكل</button>
+            <button type="button" id="invFilter-DIFF" onclick="setInvFilter('DIFF')" class="pv-seg-btn">العجز والاختلاف فقط</button>
+            <button type="button" id="invFilter-TODO" onclick="setInvFilter('TODO')" class="pv-seg-btn">التي لم تُعدّ بعد</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+        <table class="w-full text-right" style="table-layout:fixed">
+          <colgroup><col style="width:38%"><col style="width:14%"><col style="width:24%"><col style="width:24%"></colgroup>
+          <thead class="bg-[#262A5B] text-white text-[11px] sm:text-xs font-extrabold">
+            <tr><th class="py-2.5 px-3">الصنف</th><th class="py-2.5 px-1 text-center">بالنظام</th><th class="py-2.5 px-1 text-center">العدّ الفعلي</th><th class="py-2.5 px-1 text-center">الفرق</th></tr>
+          </thead>
+          <tbody id="invTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- ===================================================================== -->
     <!-- التبويب 5: الإعدادات والأدوات                                          -->
     <!-- ===================================================================== -->
@@ -5104,7 +5177,6 @@
           <button onclick="logoutFirebase()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>🚪 خروج</span></button>
           
           <button onclick="openCustomers()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>👥 العملاء</span></button>
-          <button onclick="openChangePinModal()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>🔒 الرقم السري</span></button>
           <button onclick="openDailyReport()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>📋 تقرير إقفال اليوم</span></button>
           <button onclick="openPhotoFix()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>🖼️ استعادة الصور</span></button>
           <button onclick="openRestore()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>♻️ استرجاع من نسخة</span></button>
@@ -5392,6 +5464,11 @@
           </div>
         </div>
 
+        <div id="qmSellGroup" class="hidden">
+          <label class="block text-xs font-extrabold text-[#262A5B] mb-1">سعر البيع الجديد (اختياري)</label>
+          <input type="number" id="qmNewSell" min="0" step="any" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#059669]">
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-extrabold text-[#262A5B] mb-1">التاريخ *</label>
@@ -5441,31 +5518,76 @@
   </div>
 
   <!-- ==================== حاوية الإشعارات (Toasts) ==================== -->
-  <!-- ===== نافذة الرقم السري ===== -->
-  <div id="pinModalBackdrop" class="fixed inset-0 z-[70] bg-[#141736]/70 flex items-center justify-center p-4 hidden" style="z-index:70">
-    <form onsubmit="submitPin(event)" class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl">
-      <h3 class="text-base font-extrabold text-[#262A5B]">🔒 أدخلي الرقم السري</h3>
-      <p id="pinReason" class="text-xs font-bold text-slate-500">تحميل ملف النظام (يحتوي البيانات)</p>
-      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-center text-lg font-extrabold tracking-widest outline-none focus:border-[#262A5B]" dir="ltr">
-      <div id="pinError" class="text-xs font-extrabold text-[#E11D48] hidden">الرقم السري غير صحيح</div>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-[#262A5B] text-white text-xs font-extrabold cursor-pointer">تأكيد</button>
+  <!-- ===== نافذة تعديل حركة ===== -->
+  <div id="editMovementBackdrop" class="hidden fixed inset-0 z-50 bg-[#141736]/65 flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeEditMovement()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 bg-[#262A5B] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">✏️ تعديل حركة</h3>
+          <p id="emSub" class="text-xs opacity-90 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeEditMovement()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold cursor-pointer">✕</button>
       </div>
-    </form>
-  </div>
+      <form onsubmit="submitEditMovement(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="emMovId">
+        <div class="bg-[#F6F7FB] rounded-xl p-3 border border-slate-200">
+          <div id="emProdName" dir="auto" class="text-sm font-extrabold text-[#262A5B]"></div>
+          <div id="emProdMeta" class="text-xs text-slate-500 mt-0.5"></div>
+        </div>
 
-  <div id="changePinBackdrop" class="hidden fixed inset-0 z-[70] bg-[#141736]/70 flex items-center justify-center p-4" style="z-index:70">
-    <form onsubmit="submitChangePin(event)" class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl">
-      <h3 class="text-base font-extrabold text-[#262A5B]">تغيير الرقم السري</h3>
-      <input type="password" id="cpOld" inputmode="numeric" placeholder="الرقم الحالي (الافتراضي 1234)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none" dir="ltr" required="">
-      <input type="password" id="cpNew" inputmode="numeric" placeholder="الرقم الجديد (4 أرقام على الأقل)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none" dir="ltr" required="">
-      <input type="password" id="cpNew2" inputmode="numeric" placeholder="تأكيد الرقم الجديد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none" dir="ltr" required="">
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeChangePinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-[#EA8223] text-white text-xs font-extrabold cursor-pointer">حفظ الرقم</button>
-      </div>
-    </form>
+        <div id="emReasonGroup" class="hidden">
+          <label class="block text-xs font-extrabold text-[#262A5B] mb-1">نوع الحركة (سبب الصرف)</label>
+          <select id="emReason" onchange="updateEmVisibility()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F6F7FB] text-sm font-extrabold text-[#262A5B] outline-none focus:border-[#262A5B]">
+            <option value="SALE">صرف / بيع لعميل بالعيادة</option>
+            <option value="CLINIC_USE">استهلاك داخلي للعيادة / حالات محجوزة</option>
+            <option value="GOLF_LOAN">سلف لفرع الجولف (يُسترد بسعر التكلفة)</option>
+            <option value="BRANCH_LOAN">سلف لفرع آخر (يُسترد بسعر التكلفة)</option>
+            <option value="WASTAGE">تالف / منتهي الصلاحية</option>
+          </select>
+        </div>
+        <div id="emBranchBox" class="hidden rounded-xl border border-[#262A5B]/20 bg-[#EEF0F8] p-3">
+          <label class="block text-xs font-extrabold text-[#262A5B] mb-1">اسم الفرع *</label>
+          <input id="emBranch" list="branchList" type="text" placeholder="اسم الفرع" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+        </div>
+        <div id="emCreditBox" class="hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[#EA8223]/40 bg-[#FFF7ED] p-3">
+            <div>
+              <label class="block text-xs font-extrabold text-[#262A5B] mb-1">طريقة الدفع</label>
+              <select id="emPayType" onchange="updateEmVisibility()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-extrabold outline-none"><option value="CASH">نقدي</option><option value="CREDIT">أجل (على العميل)</option></select>
+            </div>
+            <div id="emCustomerWrap" class="hidden">
+              <label class="block text-xs font-extrabold text-[#262A5B] mb-1">العميل (صاحب الأجل) *</label>
+              <select id="emCustomerSel" onchange="onEmCustomerChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-extrabold outline-none"></select>
+              <input id="emCustomer" type="text" placeholder="اكتبي اسم العميل الجديد" class="hidden mt-2 w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-[#262A5B] mb-1">الكمية *</label>
+            <input type="number" id="emQty" min="0.01" step="any" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold outline-none focus:border-[#262A5B]">
+          </div>
+          <div id="emPriceGroup">
+            <label id="emPriceLabel" class="block text-xs font-extrabold text-[#262A5B] mb-1">السعر (ج.م)</label>
+            <input type="number" id="emPrice" min="0" step="any" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-[#262A5B]">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-[#262A5B] mb-1">التاريخ *</label>
+          <input type="date" id="emDate" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#262A5B]">
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-[#262A5B] mb-1">ملاحظة</label>
+          <input type="text" id="emNote" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#262A5B]">
+        </div>
+        <p class="text-[11px] font-bold text-slate-500 leading-relaxed">سيتم تحديث رصيد الصنف ودفعات الصلاحية (FEFO) تلقائياً بالفرق بين القيمة القديمة والجديدة، ويُسجَّل التعديل باسم حسابك في سجل التعديلات.</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeEditMovement()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#EA8223] hover:bg-[#D26E14] text-white text-xs font-extrabold cursor-pointer">حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ===== نافذة فتح شيكارة للسايب ===== -->
@@ -5910,36 +6032,13 @@
     // =========================================================================
     // v5: أقفال الرقم السري (نافذة فتح 5 دقائق) + الآجل + سلف الجولف
     // =========================================================================
-    const UNLOCK_MS = 3 * 60 * 1000;
-    let unlockedUntil = 0, lastUnlockState = false;
-    function isUnlocked() { return Date.now() < unlockedUntil; }
-    function touchUnlock() { /* مدة ثابتة: لا تتجدد بالنشاط */ }
-    function withPin(reason, cb) {
-      if (isUnlocked()) { touchUnlock(); cb(); return; }
-      requirePin(reason, () => { unlockedUntil = Date.now() + UNLOCK_MS; lastUnlockState = true; refreshAllViews(); cb(); });
-    }
-    function lockNow() {
-      if (!isUnlocked()) { showToast('الأقسام مقفولة بالفعل', 'success'); return; }
-      unlockedUntil = 0; lastUnlockState = false; closeCustomers(); closeArchive(); closeRestore(); closeDailyReport(); closePay();
-      if (typeof activeTab !== 'undefined' && (activeTab === 'profits' || activeTab === 'movements')) _switchTabImpl('stock');
-      refreshAllViews(); showToast('🔒 تم قفل الأقسام المحمية', 'success');
-    }
-    setInterval(() => {
-      if (isUnlocked()) { lastUnlockState = true; return; }
-      if (lastUnlockState) {
-        lastUnlockState = false; closeCustomers(); closeArchive(); closeRestore(); closeDailyReport();
-        if (typeof activeTab !== 'undefined' && (activeTab === 'profits' || activeTab === 'movements')) _switchTabImpl('stock');
-        refreshAllViews();
-      }
-    }, 4000);
-    setInterval(() => {
-      const el = document.getElementById('lockBtnLabel'); if (!el) return;
-      if (isUnlocked()) { const s = Math.ceil((unlockedUntil - Date.now()) / 1000); el.textContent = '🔓 ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-      else el.textContent = '🔒';
-    }, 1000);
+    // تم إلغاء القفل والرقم السري: كل العمليات تعمل مباشرة، والسجل يعتمد على اسم حساب الدخول
+    function isUnlocked() { return true; }
+    function touchUnlock() { }
+    function withPin(reason, cb) { cb(); }
+    function lockNow() { }
     function switchTab(tab) {
-      if (tab === 'profits' || tab === 'movements') withPin(tab === 'profits' ? 'فتح الأرباح والتقييم المالي' : 'فتح حركة المخزن', () => _switchTabImpl(tab));
-      else _switchTabImpl(tab);
+      _switchTabImpl(tab);
     }
     function openProductModal(prodId) {
       withPin(prodId ? 'تعديل صنف' : 'إضافة صنف جديد', () => _openProductModalImpl(prodId));
@@ -6684,7 +6783,9 @@
       const hiddenCustomers = rawH ? rawH.filter(Boolean).map(String) : (appSettings.hiddenCustomers || []);
       const rawA = Array.isArray(s.archive) ? s.archive : (s.archive && typeof s.archive === 'object' ? Object.values(s.archive) : null);
       const archive = rawA ? rawA.filter(a => a && a.month).map(a => ({ month: String(a.month), count: +a.count || 0, revenue: +a.revenue || 0, cost: +a.cost || 0, profit: +a.profit || 0, purchases: +a.purchases || 0, clinic: +a.clinic || 0, wastage: +a.wastage || 0, golf: +a.golf || 0 })) : (appSettings.archive || []);
-      appSettings = { pinHash: s.pinHash || appSettings.pinHash || '', users, customers, hiddenCustomers, archive };
+      const rawL = Array.isArray(s.auditLog) ? s.auditLog : (s.auditLog && typeof s.auditLog === 'object' ? Object.values(s.auditLog) : null);
+      const auditLog = rawL ? rawL.filter(a => a && a.id).map(normAudit) : (appSettings.auditLog || []);
+      appSettings = { pinHash: s.pinHash || appSettings.pinHash || '', users, customers, hiddenCustomers, archive, auditLog };
     }
     function rangeMovements() {
       const sel = document.getElementById('profitRange');
@@ -6815,7 +6916,7 @@
         for (const k of old) await fetch(`${base}/${k}.json`, { method: 'DELETE' });
       } catch (e) { console.warn('backup skipped', e); }
     }
-    let appSettings = { pinHash: '', users: [], customers: [], hiddenCustomers: [], archive: [] };
+    let appSettings = { pinHash: '', users: [], customers: [], hiddenCustomers: [], archive: [], auditLog: [] };
     const DEFAULT_PIN = '1234';
     const BAG_REASON = 'OPEN_BAG';
     function hashPin(str) {
@@ -6975,47 +7076,7 @@
       renderStockView();
     }
 
-    // ---- الرقم السري ----
-    let pinCallback = null;
-    function requirePin(reason, cb) {
-      pinCallback = cb;
-      document.getElementById('pinReason').textContent = reason || '';
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinError').classList.add('hidden');
-      document.getElementById('pinModalBackdrop').classList.remove('hidden');
-      setTimeout(() => document.getElementById('pinInput').focus(), 50);
-    }
-    function closePinModal() { pinCallback = null; document.getElementById('pinModalBackdrop').classList.add('hidden'); }
-    function submitPin(e) {
-      e.preventDefault();
-      if (hashPin(normPin(document.getElementById('pinInput').value)) === currentPinHash()) {
-        const cb = pinCallback;
-        document.getElementById('pinModalBackdrop').classList.add('hidden');
-        pinCallback = null;
-        if (typeof cb === 'function') cb();
-      } else {
-        document.getElementById('pinError').classList.remove('hidden');
-        document.getElementById('pinInput').select();
-      }
-    }
-    function openChangePinModal() {
-      ['cpOld', 'cpNew', 'cpNew2'].forEach(i => document.getElementById(i).value = '');
-      document.getElementById('changePinBackdrop').classList.remove('hidden');
-    }
-    function closeChangePinModal() { document.getElementById('changePinBackdrop').classList.add('hidden'); }
-    async function submitChangePin(e) {
-      e.preventDefault();
-      const o = normPin(document.getElementById('cpOld').value);
-      const n = normPin(document.getElementById('cpNew').value);
-      const n2 = normPin(document.getElementById('cpNew2').value);
-      if (hashPin(o) !== currentPinHash()) { showToast('الرقم الحالي غير صحيح', 'error'); return; }
-      if (n.length < 4) { showToast('الرقم الجديد لازم 4 خانات على الأقل', 'warning'); return; }
-      if (n !== n2) { showToast('تأكيد الرقم غير مطابق', 'warning'); return; }
-      appSettings = { ...appSettings, pinHash: hashPin(n) };
-      closeChangePinModal();
-      await persistAndSync(true);
-      showToast('🔒 تم تغيير الرقم السري ومزامنته على كل الأجهزة', 'success');
-    }
+    function requirePin(reason, cb) { if (typeof cb === 'function') cb(); }
     function requestResetAll() {
       requirePin('تصفير كل الأصناف والحركات', () => openConfirmDialog(
         'تصفير كل البيانات؟',
@@ -7450,7 +7511,7 @@
         const o = { month: mo }; NUM.forEach(f => { o[f] = (rm ? rm[f] || 0 : 0) + ((lm ? lm[f] || 0 : 0) - (bm ? bm[f] || 0 : 0)); }); archive.push(o);
       });
       archive.sort((x, y) => x.month.localeCompare(y.month));
-      return { pinHash: (l.pinHash !== b.pinHash) ? l.pinHash : r.pinHash, users: listMerge(b.users, l.users, r.users), customers, hiddenCustomers: listMerge(b.hiddenCustomers, l.hiddenCustomers, r.hiddenCustomers), archive };
+      return { pinHash: (l.pinHash !== b.pinHash) ? l.pinHash : r.pinHash, users: listMerge(b.users, l.users, r.users), customers, hiddenCustomers: listMerge(b.hiddenCustomers, l.hiddenCustomers, r.hiddenCustomers), archive, auditLog: listMerge(b.auditLog, l.auditLog, r.auditLog, x => x.id).sort((x, y) => String(x.ts).localeCompare(String(y.ts))).slice(-1000) };
     }
     function mergeStates(base, local, remote) {
       base = base || {};
@@ -7462,7 +7523,7 @@
       };
     }
     function parseRemoteSettings(raw) {
-      const keep = appSettings; appSettings = { pinHash: '', users: [], customers: [], hiddenCustomers: [], archive: [] };
+      const keep = appSettings; appSettings = { pinHash: '', users: [], customers: [], hiddenCustomers: [], archive: [], auditLog: [] };
       try { mergeSettings(raw); return appSettings; } finally { appSettings = keep; }
     }
     async function mergeRemoteIntoLocal(cloudData, baseOverride) {
@@ -8716,6 +8777,7 @@
       const prod = products.find(p => p.id === id);
       if (prod) {
         document.getElementById('inUnitCost').value = prod.cost > 0 ? prod.cost : '';
+        document.getElementById('inNewSell').value = prod.sell > 0 ? prod.sell : '';
       }
     }
 
@@ -8769,7 +8831,7 @@
       }
     }
 
-    async function executeStockMovement({ prodId, direction, reason = null, qty, unitCostInput = null, unitSellInput = null, newExpiry = '', note = '', moveDate = '', targetBatchId = null, payType = 'CASH', customer = '', skipUser = false, branch = '' }) {
+    async function executeStockMovement({ prodId, direction, reason = null, qty, unitCostInput = null, unitSellInput = null, newSellInput = null, newExpiry = '', note = '', moveDate = '', targetBatchId = null, payType = 'CASH', customer = '', skipUser = false, branch = '' }) {
       const prod = products.find(p => p.id === prodId);
       if (!prod) {
         showToast('يرجى اختيار منتج صحيح أولاً.', 'warning');
@@ -8787,12 +8849,17 @@
 
       let batchId = null;
       let batchesUsed = null;
+      const priceAudit = [];
       const expiryIn = (newExpiry || '').trim();
       if (direction === 'IN') {
         batchId = addToBatch(prod, qty, expiryIn);
-        if (unitCostInput !== null && !isNaN(unitCostInput) && unitCostInput > 0) {
-          const _oldC = prod.cost; prod.cost = unitCostInput;
-          if (_oldC !== prod.cost) logPrice(prod, 'وارد');
+        const _oldC = prod.cost, _oldS = prod.sell;
+        if (unitCostInput !== null && !isNaN(unitCostInput) && unitCostInput > 0 && Math.abs(unitCostInput - prod.cost) > 0.0049) prod.cost = unitCostInput;
+        if (newSellInput !== null && !isNaN(newSellInput) && newSellInput > 0 && Math.abs(newSellInput - prod.sell) > 0.0049) prod.sell = newSellInput;
+        if (prod.cost !== _oldC || prod.sell !== _oldS) {
+          logPrice(prod, 'تحديث مع وارد');
+          if (prod.sell !== _oldS) priceAudit.push({ label: 'سعر البيع', old: formatMoney(_oldS) + ' ج.م', new: formatMoney(prod.sell) + ' ج.م' });
+          if (prod.cost !== _oldC) priceAudit.push({ label: 'سعر التكلفة', old: formatMoney(_oldC) + ' ج.م', new: formatMoney(prod.cost) + ' ج.م' });
         }
       } else {
         batchesUsed = deductFEFO(prod, qty, targetBatchId);
@@ -8840,6 +8907,7 @@
         credit: creditObj,
         batchesUsed
       });
+      if (priceAudit.length) addAuditEntry('PRICE', movements[0], priceAudit);
 
       if (direction === 'OUT' && reason === 'SALE' && batchesUsed && batchesUsed.some(u => { const d = parseExpiryDate(u.expiry); return d && Math.round((d - getTodayMidnight()) / 864e5) <= 14; })) {
         showToast('⚠ تم الصرف من دفعة تنتهي خلال 14 يوماً (أو منتهية) — راجعي الصلاحية', 'warning');
@@ -8857,12 +8925,15 @@
       const qty = parseQty('inQty');
       const rawCost = document.getElementById('inUnitCost').value;
       const unitCostInput = rawCost !== '' ? parseFloat(rawCost) : null;
+      const rawSell = document.getElementById('inNewSell').value;
+      const newSellInput = rawSell !== '' ? parseFloat(rawSell) : null;
       const newExpiry = document.getElementById('inNewExp').value;
       const note = document.getElementById('inNote').value;
       const moveDate = document.getElementById('inDate').value || getTodayFormatted();
 
-      if (await executeStockMovement({ prodId, direction: 'IN', qty, unitCostInput, newExpiry, note, moveDate })) {
+      if (await executeStockMovement({ prodId, direction: 'IN', qty, unitCostInput, newSellInput, newExpiry, note, moveDate })) {
         document.getElementById('inQty').value = 1;
+        try { onSelectInProduct(); } catch (e) {}
         document.getElementById('inNewExp').value = '';
         document.getElementById('inNote').value = '';
         document.getElementById('inSearch').value = ''; populateMovementProductDropdowns();
@@ -8911,6 +8982,7 @@
         async () => {
           const alive = group.filter(g => movements.some(x => x.id === g.id)); if (!alive.length) return;
           alive.slice().reverse().forEach(m => reverseMovementEffect(m));
+          alive.forEach(m => addAuditEntry('UNDO', m, [{ label: 'الحركة', old: movDescribe(m), new: 'تم التراجع / الحذف' }]));
           const ids = new Set(alive.map(m => m.id));
           movements = movements.filter(m => !ids.has(m.id));
           await persistAndSync(true);
@@ -8918,6 +8990,290 @@
         }
       ));
     }
+
+    // =========================================================================
+    // تعديل الحركة + سجل التعديلات والتراجع (Audit Log)
+    // =========================================================================
+    function normAudit(a) {
+      const ch = Array.isArray(a.changes) ? a.changes : (a.changes && typeof a.changes === 'object' ? Object.values(a.changes) : []);
+      return { id: String(a.id), ts: String(a.ts || ''), date: String(a.date || ''), time: String(a.time || ''), type: a.type === 'UNDO' ? 'UNDO' : (a.type === 'PRICE' ? 'PRICE' : 'EDIT'),
+        movId: String(a.movId || ''), prodId: String(a.prodId || ''), prodName: String(a.prodName || ''), movLabel: String(a.movLabel || ''),
+        acct: String(a.acct || ''), changes: ch.filter(Boolean).map(c => ({ label: String(c.label || ''), old: String(c.old === undefined ? '' : c.old), new: String(c.new === undefined ? '' : c.new) })) };
+    }
+    function addAuditEntry(type, m, changes) {
+      const now = new Date();
+      const entry = { id: 'AUD-' + Date.now() + '-' + Math.floor(Math.random() * 1000), ts: now.toISOString(), date: getTodayFormatted(),
+        time: now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }), type, movId: m.id, prodId: m.prodId, prodName: m.prodName,
+        movLabel: movTypeLabel(m), acct: currentAcct(), changes };
+      appSettings.auditLog = (appSettings.auditLog || []).concat([normAudit(entry)]).slice(-1000);
+    }
+    function movDescribe(m) {
+      const price = m.direction === 'IN' ? m.unitCost : m.unitSell;
+      return `${movTypeLabel(m)} • ${m.qty}${price > 0 ? ' × ' + formatMoney(price) + ' ج.م' : ''} • ${m.date}`;
+    }
+    function movIsEditable(m) { return !!m && m.reason !== BAG_REASON && !m.pairId; }
+    function movNoteEditable(m) {
+      let n = String(m.note || '').replace(/\s*\[دفعات:[^\]]*\]/, '');
+      if (m.by) n = n.replace(' · بواسطة ' + m.by, '');
+      return n.trim();
+    }
+
+    function onEmCustomerChange() {
+      const sel = document.getElementById('emCustomerSel'); const inp = document.getElementById('emCustomer');
+      inp.classList.toggle('hidden', sel.value !== '__new__');
+    }
+    function updateEmVisibility() {
+      const m = movements.find(x => x.id === document.getElementById('emMovId').value); if (!m) return;
+      const isOut = m.direction === 'OUT';
+      const reason = isOut ? document.getElementById('emReason').value : '';
+      document.getElementById('emReasonGroup').classList.toggle('hidden', !isOut);
+      document.getElementById('emBranchBox').classList.toggle('hidden', reason !== 'BRANCH_LOAN');
+      document.getElementById('emCreditBox').classList.toggle('hidden', reason !== 'SALE');
+      document.getElementById('emCustomerWrap').classList.toggle('hidden', !(reason === 'SALE' && document.getElementById('emPayType').value === 'CREDIT'));
+      const showPrice = !isOut || reason === 'SALE';
+      document.getElementById('emPriceGroup').classList.toggle('hidden', !showPrice);
+      document.getElementById('emPriceLabel').textContent = isOut ? 'سعر البيع (ج.م)' : 'سعر الشراء — تكلفة الوحدة (ج.م)';
+    }
+    function openEditMovement(id) {
+      const m = movements.find(x => x.id === id); if (!m) return;
+      if (!movIsEditable(m)) { showToast('حركات فتح الشيكارة لا تُعدَّل — استخدمي "تراجع" ثم أعيدي العملية.', 'warning'); return; }
+      const prod = products.find(p => p.id === m.prodId);
+      document.getElementById('emMovId').value = m.id;
+      document.getElementById('emSub').textContent = `${movTypeLabel(m)} • ${m.date} ${m.time || ''}`;
+      document.getElementById('emProdName').textContent = m.prodName;
+      document.getElementById('emProdMeta').innerHTML = prod ? `المتاح الآن بالمخزن: <strong class="num-ltr">${prod.qty}</strong>` : '<span class="text-[#E11D48] font-bold">الصنف محذوف — يمكن تعديل البيانات دون تغيير المخزون</span>';
+      if (m.direction === 'OUT') document.getElementById('emReason').value = ['SALE', 'CLINIC_USE', 'GOLF_LOAN', 'BRANCH_LOAN', 'WASTAGE'].includes(m.reason) ? m.reason : 'WASTAGE';
+      document.getElementById('emBranch').value = (m.credit && m.credit.kind === 'BRANCH') ? m.credit.party : '';
+      document.getElementById('emPayType').value = (m.credit && m.credit.kind === 'CREDIT') ? 'CREDIT' : 'CASH';
+      const cs = allCustomerNames().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+      const party = (m.credit && m.credit.kind === 'CREDIT') ? m.credit.party : '';
+      const sel = document.getElementById('emCustomerSel');
+      sel.innerHTML = '<option value="">— اختاري العميل —</option>' + cs.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('') + '<option value="__new__">➕ عميل جديد</option>';
+      if (party && cs.some(c => c.name === party)) { sel.value = party; document.getElementById('emCustomer').value = ''; }
+      else if (party) { sel.value = '__new__'; document.getElementById('emCustomer').value = party; }
+      else { sel.value = ''; document.getElementById('emCustomer').value = ''; }
+      onEmCustomerChange();
+      document.getElementById('emQty').value = m.qty;
+      document.getElementById('emPrice').value = m.direction === 'IN' ? (m.unitCost || 0) : (m.unitSell || 0);
+      document.getElementById('emDate').value = m.date;
+      document.getElementById('emNote').value = movNoteEditable(m);
+      updateEmVisibility();
+      document.getElementById('editMovementBackdrop').classList.remove('hidden');
+    }
+    function closeEditMovement() { document.getElementById('editMovementBackdrop').classList.add('hidden'); }
+
+    function buildCreditFor(old, reason, payType, party, branch, totalRevenue, totalCost) {
+      let kind = null, p = '', amt = 0;
+      if (reason === 'SALE' && payType === 'CREDIT') { kind = 'CREDIT'; p = party; amt = totalRevenue; }
+      else if (reason === 'BRANCH_LOAN') { kind = 'BRANCH'; p = branch; amt = totalCost; }
+      else if (reason === 'GOLF_LOAN') { kind = 'GOLF'; p = 'فرع الجولف'; amt = totalCost; }
+      if (!kind) return null;
+      const keep = (old && old.kind === kind) ? old : {};
+      return normalizeCredit({ ...keep, party: p, amount: amt, kind });
+    }
+    function reasonText(r) { return movTypeLabel({ direction: 'OUT', reason: r }); }
+
+    async function submitEditMovement(event) {
+      event.preventDefault();
+      const m = movements.find(x => x.id === document.getElementById('emMovId').value);
+      if (!m) { closeEditMovement(); showToast('الحركة لم تعد موجودة.', 'warning'); return; }
+      const old = JSON.parse(JSON.stringify(m));
+      const isOut = m.direction === 'OUT';
+      const newReason = isOut ? document.getElementById('emReason').value : null;
+      const newQty = r3(parseFloat(document.getElementById('emQty').value));
+      const priceRaw = parseFloat(document.getElementById('emPrice').value);
+      const price = isFinite(priceRaw) && priceRaw > 0 ? priceRaw : 0;
+      const newDate = document.getElementById('emDate').value || m.date;
+      const payType = document.getElementById('emPayType').value;
+      const selVal = document.getElementById('emCustomerSel').value;
+      const party = (selVal === '__new__' ? document.getElementById('emCustomer').value : selVal).trim();
+      const branch = document.getElementById('emBranch').value.trim();
+      const noteTxt = document.getElementById('emNote').value.trim();
+
+      if (!(newQty > 0)) { showToast('اكتبي كمية صحيحة أكبر من صفر.', 'warning'); return; }
+      if (isOut && newReason === 'BRANCH_LOAN' && !branch) { showToast('اكتبي اسم الفرع', 'warning'); return; }
+      if (isOut && newReason === 'SALE' && payType === 'CREDIT' && !party) { showToast('اكتبي اسم صاحب الأجل', 'warning'); return; }
+
+      // تجهيز القيم الجديدة
+      const unitCost = m.direction === 'IN' ? (price > 0 ? price : m.unitCost) : m.unitCost;
+      const unitSell = (isOut && newReason === 'SALE') ? price : 0;
+      const totalCost = unitCost * newQty;
+      const totalRevenue = unitSell * newQty;
+      const netProfit = (isOut && newReason === 'SALE') ? (unitSell - unitCost) * newQty : 0;
+      const newCredit = isOut ? buildCreditFor(old.credit, newReason, payType, party, branch, totalRevenue, totalCost) : null;
+
+      if (old.credit && (old.credit.paidAmount || 0) > 0 && (!newCredit || newCredit.kind !== old.credit.kind)) {
+        showToast('هذه الحركة عليها دفعات مسجّلة؛ لا يمكن تحويلها لنوع بدون أجل/سلف. استخدمي "تراجع" بدلاً من ذلك.', 'error'); return;
+      }
+
+      // تأثير المخزون: عكس القديم ثم تطبيق الجديد (مع التراجع الكامل عند الفشل)
+      const prod = products.find(p => p.id === m.prodId);
+      let batchId = old.batchId, batchesUsed = old.batchesUsed;
+      if (prod) {
+        const snap = JSON.parse(JSON.stringify(prod));
+        reverseMovementEffect(old);
+        if (isOut && newQty > prod.qty + 0.0004) {
+          Object.keys(prod).forEach(k => delete prod[k]); Object.assign(prod, snap);
+          showToast(`الكمية الجديدة (${newQty}) أكبر من المتاح بعد عكس الحركة القديمة (${snap.qty + old.qty})!`, 'error'); return;
+        }
+        if (m.direction === 'IN') { batchId = addToBatch(prod, newQty, old.expiry || ''); batchesUsed = null; }
+        else { batchesUsed = deductFEFO(prod, newQty); batchId = null; }
+      } else if (newQty !== old.qty) {
+        showToast('الصنف محذوف من المخزن، لا يمكن تغيير الكمية.', 'error'); return;
+      }
+
+      const fefoNote = (isOut && batchesUsed && batchesUsed.length > 1) ? ' [دفعات: ' + batchesUsed.map(u => `${u.expiry || 'بدون'}×${u.qty}`).join(' + ') + ']' : '';
+      const newNote = (noteTxt + fefoNote + (old.by ? ' · بواسطة ' + old.by : '')).trim();
+
+      // سجل التغييرات (قديم ← جديد)
+      const changes = [];
+      const push = (label, o, n) => { if (String(o) !== String(n)) changes.push({ label, old: String(o), new: String(n) }); };
+      if (isOut) push('نوع الحركة', reasonText(old.reason), reasonText(newReason));
+      push('الكمية', old.qty, newQty);
+      if (m.direction === 'IN') push('سعر الشراء', formatMoney(old.unitCost) + ' ج.م', formatMoney(unitCost) + ' ج.م');
+      else if (old.reason === 'SALE' || newReason === 'SALE') push('سعر البيع', formatMoney(old.unitSell || 0) + ' ج.م', formatMoney(unitSell) + ' ج.م');
+      push('التاريخ', old.date, newDate);
+      const oldParty = old.credit ? old.credit.party : '';
+      const newParty = newCredit ? newCredit.party : '';
+      if (oldParty !== newParty) push(isOut && newReason === 'BRANCH_LOAN' ? 'الفرع' : 'العميل', oldParty || '—', newParty || '—');
+      const oldPay = (old.credit && old.credit.kind === 'CREDIT') ? 'أجل' : (old.reason === 'SALE' ? 'نقدي' : '—');
+      const newPay = (newCredit && newCredit.kind === 'CREDIT') ? 'أجل' : (newReason === 'SALE' ? 'نقدي' : '—');
+      push('طريقة الدفع', oldPay, newPay);
+      push('الملاحظة', movNoteEditable(old) || '—', noteTxt || '—');
+
+      if (!changes.length) { closeEditMovement(); showToast('لا توجد تغييرات لحفظها.', 'warning'); return; }
+
+      Object.assign(m, { date: newDate, reason: isOut ? newReason : m.reason, qty: newQty, unitCost, unitSell, totalCost, totalRevenue, netProfit,
+        note: newNote, credit: newCredit, batchId, batchesUsed, acct: old.acct || currentAcct() });
+      if (newCredit && newCredit.kind === 'CREDIT') ensureCustomer(newCredit.party);
+      addAuditEntry('EDIT', m, changes);
+
+      closeEditMovement();
+      await persistAndSync(true);
+      refreshAllViews();
+      renderAuditLog();
+      showToast('✅ تم تعديل الحركة وتحديث المخزون ودفعات الصلاحية', 'success');
+    }
+
+    // ---- عرض سجل التعديلات والتراجع ----
+    let movSubTab = 'main';
+    function setMovSubTab(which) {
+      movSubTab = which;
+      const sec = document.getElementById('view-movements');
+      [...sec.children].forEach(ch => {
+        if (ch.id === 'movSubTabs') return;
+        const isAudit = ch.id === 'auditPanel';
+        ch.classList.toggle('pv-pane-off', which === 'audit' ? !isAudit : isAudit);
+      });
+      document.getElementById('movSubBtn-main').className = 'pv-seg-btn' + (which === 'main' ? ' pv-seg-btn--on' : '');
+      document.getElementById('movSubBtn-audit').className = 'pv-seg-btn' + (which === 'audit' ? ' pv-seg-btn--on' : '');
+      if (which === 'audit') renderAuditLog();
+    }
+    function renderAuditLog() {
+      const box = document.getElementById('auditList'); if (!box) return;
+      const all = (appSettings.auditLog || []).slice();
+      const badge = document.getElementById('auditCountBadge'); if (badge) badge.textContent = all.length ? String(all.length) : '';
+      if (movSubTab !== 'audit') return;
+      const tf = document.getElementById('auditTypeFilter').value;
+      const q = (document.getElementById('auditSearch').value || '').trim().toLowerCase();
+      const list = all.filter(a => (tf === 'ALL' || a.type === tf) && (!q || (a.prodName + ' ' + a.acct).toLowerCase().includes(q)))
+        .sort((x, y) => String(y.ts).localeCompare(String(x.ts)));
+      if (!list.length) { box.innerHTML = '<div class="py-10 text-center text-slate-400 text-xs sm:text-sm font-bold">لا توجد عمليات تعديل أو تراجع مسجّلة.</div>'; return; }
+      box.innerHTML = list.map(a => {
+        const isUndo = a.type === 'UNDO';
+        const isPrice = a.type === 'PRICE';
+        const badgeCls = isUndo ? 'bg-rose-50 text-[#E11D48] border-rose-200' : (isPrice ? 'bg-[#EEF0F8] text-[#262A5B] border-[#262A5B]/25' : 'bg-[#FFF7ED] text-[#D26E14] border-[#EA8223]/40');
+        const lines = a.changes.map(c => `<div class="text-xs leading-relaxed"><span class="font-extrabold text-slate-600">${escapeHtml(c.label)}:</span> <span class="text-[#E11D48] font-bold num-ltr">${escapeHtml(c.old)}</span> <span class="text-slate-400">←</span> <span class="text-[#059669] font-bold num-ltr">${escapeHtml(c.new)}</span></div>`).join('');
+        return `<div class="p-4 sm:px-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0"><span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${badgeCls}">${isUndo ? 'تراجع / حذف' : (isPrice ? 'تحديث سعر' : 'تعديل')}</span>
+              <span class="font-extrabold text-[#262A5B] text-sm" dir="auto">${escapeHtml(a.prodName)}</span>
+              <span class="text-[11px] text-slate-400 font-bold">${escapeHtml(a.movLabel)}</span></div>
+            <div class="text-[11px] text-slate-500 font-bold num-ltr">${escapeHtml(a.date)} ${escapeHtml(a.time)}</div>
+          </div>
+          <div class="mt-2 space-y-0.5">${lines}</div>
+          <div class="mt-2 text-[11px] text-slate-400" dir="ltr">👤 ${escapeHtml(a.acct ? a.acct.split('@')[0] : '—')}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // الجرد: مطابقة وإظهار العجز فقط (لا يغيّر المخزون) — العدّ محفوظ في localStorage
+    // =========================================================================
+    const STOCKTAKE_KEY = 'provets_stocktake_v1';
+    let stocktake = {};
+    let invFilter = 'ALL';
+    function loadStocktake() {
+      try { const o = JSON.parse(localStorage.getItem(STOCKTAKE_KEY) || '{}'); stocktake = (o && typeof o === 'object' && o.counts) ? o.counts : {}; } catch (e) { stocktake = {}; }
+    }
+    function saveStocktake() { try { localStorage.setItem(STOCKTAKE_KEY, JSON.stringify({ counts: stocktake, ts: Date.now() })); } catch (e) {} }
+    const CAT_ORDER = ['dry food', 'wet food', 'cat litter', 'grooming & healthcare', 'accessories'];
+    function normCat(c) { return String(c || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+    function catRank(p) { const i = CAT_ORDER.indexOf(normCat(p.category)); return i === -1 ? CAT_ORDER.length : i; }
+    function sortProductsByCategory(list) {
+      return list.map((p, i) => ({ p, i })).sort((a, b) => {
+        const ra = catRank(a.p), rb = catRank(b.p);
+        if (ra !== rb) return ra - rb;
+        if (ra === CAT_ORDER.length) { const c = normCat(a.p.category).localeCompare(normCat(b.p.category)); if (c) return c; }
+        return a.i - b.i;
+      }).map(x => x.p);
+    }
+    function invDiffHtml(sys, cnt) {
+      if (cnt === undefined || cnt === null || cnt === '') return '<span class="text-slate-300 font-bold">—</span>';
+      const d = r3(Number(cnt) - sys);
+      if (Math.abs(d) < 0.0005) return '<span class="text-[#059669] font-extrabold">مطابق ✓</span>';
+      if (d < 0) return `<span class="text-[#E11D48] font-extrabold num-ltr">عجز: -${Math.abs(d)}</span>`;
+      return `<span class="text-[#D26E14] font-extrabold num-ltr">زيادة: +${d}</span>`;
+    }
+    function updateInvSummary() {
+      let counted = 0, short = 0;
+      products.forEach(p => {
+        const c = stocktake[p.id]; if (c === undefined || c === null || c === '') return;
+        counted++; if (r3(Number(c) - p.qty) < -0.0005) short++;
+      });
+      document.getElementById('invCounted').textContent = `${counted} / ${products.length}`;
+      document.getElementById('invShort').textContent = String(short);
+    }
+    function onInvCount(id, val) {
+      const v = String(val).trim();
+      if (v === '' || !isFinite(parseFloat(v))) delete stocktake[id]; else stocktake[id] = r3(parseFloat(v));
+      saveStocktake();
+      const p = products.find(x => x.id === id);
+      const cell = document.getElementById('invDiff-' + id);
+      if (p && cell) cell.innerHTML = invDiffHtml(p.qty, stocktake[id]);
+      updateInvSummary();
+    }
+    function setInvFilter(f) {
+      invFilter = f;
+      ['ALL', 'DIFF', 'TODO'].forEach(k => { document.getElementById('invFilter-' + k).className = 'pv-seg-btn' + (k === f ? ' pv-seg-btn--on' : ''); });
+      renderInventoryView();
+    }
+    function resetStocktake() {
+      openConfirmDialog('تصفير العدّ؟', 'سيتم مسح كل أرقام الجرد المحفوظة لبدء جرد جديد. (لن يتغير المخزون).', () => { stocktake = {}; saveStocktake(); renderInventoryView(); });
+    }
+    function renderInventoryView() {
+      const body = document.getElementById('invTableBody'); if (!body) return;
+      updateInvSummary();
+      const q = (document.getElementById('invSearch').value || '').trim().toLowerCase();
+      let list = sortProductsByCategory(products).filter(p => !q || (p.name + ' ' + p.category).toLowerCase().includes(q));
+      list = list.filter(p => {
+        const c = stocktake[p.id]; const has = !(c === undefined || c === null || c === '');
+        if (invFilter === 'TODO') return !has;
+        if (invFilter === 'DIFF') return has && Math.abs(r3(Number(c) - p.qty)) >= 0.0005;
+        return true;
+      });
+      if (!list.length) { body.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-slate-400 text-xs font-bold">لا توجد أصناف مطابقة للفلتر الحالي.</td></tr>'; return; }
+      body.innerHTML = list.map(p => {
+        const c = stocktake[p.id];
+        return `<tr>
+          <td class="py-2.5 px-3"><div class="text-xs sm:text-sm font-extrabold text-[#262A5B] leading-snug" dir="auto">${escapeHtml(p.name)}${packTag(p)}</div><div style="font-size:10.5px;color:#9AA0B6;font-weight:700">${escapeHtml(catLabel(p))}</div></td>
+          <td class="py-2.5 px-1 text-center font-extrabold text-[#262A5B] num-ltr">${r3(p.qty)}</td>
+          <td class="py-2.5 px-1 text-center"><input type="number" inputmode="decimal" step="any" min="0" value="${c === undefined ? '' : c}" oninput="onInvCount('${p.id}', this.value)" aria-label="العدّ الفعلي" class="w-full px-1 py-2 rounded-lg border border-slate-200 bg-[#F6F7FB] text-center text-base font-extrabold outline-none focus:border-[#262A5B]" style="max-width:5rem"></td>
+          <td id="invDiff-${p.id}" class="py-2.5 px-1 text-center text-[11px] sm:text-sm">${invDiffHtml(p.qty, c)}</td>
+        </tr>`;
+      }).join('');
+    }
+    loadStocktake();
 
     function renderMovementTable() {
       populateMovementProductDropdowns();
@@ -9004,7 +9360,8 @@
             <td class="py-3 px-3 text-left text-xs font-bold text-[#262A5B]"><span class="num-ltr">${m.unitSell > 0 ? formatMoney(m.unitSell) + ' ج.م' : '—'}</span></td>
             <td class="py-3 px-3 text-left">${impactHtml}</td>
             <td class="py-3 px-3 text-xs text-slate-600 max-w-[180px] truncate" title="${escapeHtml(m.note)}">${escapeHtml(m.note || '—')}</td>
-            <td class="py-3 px-3 text-center">
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              ${movIsEditable(m) ? `<button onclick="openEditMovement('${m.id}')" class="px-2.5 py-1 rounded-lg bg-[#FFF7ED] hover:bg-[#EA8223] text-[#D26E14] hover:text-white border border-[#EA8223]/40 text-xs font-bold transition cursor-pointer ml-1">تعديل</button>` : ''}
               <button onclick="requestUndoMovement('${m.id}')" class="px-2.5 py-1 rounded-lg bg-[#EEF0F8] hover:bg-rose-50 text-[#262A5B] hover:text-[#E11D48] text-xs font-bold transition cursor-pointer">
                 تراجع
               </button>
@@ -9424,6 +9781,8 @@
         document.getElementById('qmNewExp').value = '';
         priceLabel.textContent = 'سعر شراء القطعة (ج.م)';
         priceInput.value = prod.cost;
+        document.getElementById('qmSellGroup').classList.remove('hidden');
+        document.getElementById('qmNewSell').value = prod.sell > 0 ? prod.sell : '';
         submitBtn.className = 'px-5 py-2 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs cursor-pointer';
         submitBtn.textContent = '+ إضافة للستوك';
       } else {
@@ -9435,6 +9794,7 @@
         document.getElementById('qmReason').value = 'SALE';
         priceLabel.textContent = 'سعر الصرف / البيع (ج.م)';
         priceInput.value = effectivePrice(prod);
+        document.getElementById('qmSellGroup').classList.add('hidden');
         submitBtn.className = 'px-5 py-2 rounded-xl bg-[#EA8223] hover:bg-[#D26E14] text-white text-xs font-extrabold shadow-xs cursor-pointer';
         submitBtn.textContent = '- خصم من الستوك';
       }
@@ -9483,7 +9843,9 @@
 
       if (direction === 'IN') {
         const newExpiry = document.getElementById('qmNewExp').value;
-        if (await executeStockMovement({ prodId, direction: 'IN', qty, unitCostInput: price, newExpiry, note, moveDate })) {
+        const rawNs = document.getElementById('qmNewSell').value;
+        const newSellInput = rawNs !== '' ? parseFloat(rawNs) : null;
+        if (await executeStockMovement({ prodId, direction: 'IN', qty, unitCostInput: price, newSellInput, newExpiry, note, moveDate })) {
           closeQuickMoveModal();
         }
       } else {
@@ -9642,7 +10004,7 @@
 
         wsInv.autoFilter = { from: 'A6', to: 'P6' };
 
-        products.forEach((p, idx) => {
+        sortProductsByCategory(products).forEach((p, idx) => {
           const exp = evaluateExpiryStatus(p);
           const unitProfit = p.sell - p.cost;
           const margin = p.sell > 0 ? (unitProfit / p.sell) : 0;
@@ -10306,7 +10668,7 @@
       if (typeof cb === 'function') cb();
     });
 
-    const PV_TAB_IDS = ['stock', 'movements', 'profits', 'expiry', 'settings'];
+    const PV_TAB_IDS = ['stock', 'movements', 'inventory', 'profits', 'expiry', 'settings'];
     function _switchTabImpl(tab) {
       const __prevTab = activeTab;
       activeTab = tab;
@@ -10327,6 +10689,7 @@
 
       if (tab === 'stock') renderStockView();
       if (tab === 'movements') renderMovementTable();
+      if (tab === 'inventory') renderInventoryView();
       if (tab === 'profits') renderProfitsView();
       if (tab === 'expiry') renderExpiryView();
 
@@ -10363,6 +10726,7 @@
       renderMovementTable();
       renderProfitsView();
       renderExpiryView();
+      try { renderAuditLog(); } catch (e) {}
     }
 
     window.addEventListener('online', async () => {
@@ -10388,8 +10752,6 @@
         closeProductModal();
         closeQuickMoveModal();
         closeConfirmDialog();
-        closePinModal();
-        closeChangePinModal();
         closeOpenBagModal();
       }
     });
