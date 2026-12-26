@@ -5150,6 +5150,13 @@
       </div>
 
       <div class="pv-panel">
+        <h2 class="pv-h2">🛒 كتالوج العملاء (المتجر)</h2>
+        <p class="text-xs font-bold text-slate-500 leading-relaxed" style="margin-bottom:.7rem">ينشر نسخة عامة فقط (الاسم، الفئة، الوزن، سعر البيع والعرض، الصورة، متوفر/نفد) في المسار <span dir="ltr">publicCatalog</span>، بدون سعر التكلفة أو الكميات أو الصلاحية أو الحركات. يتحدّث تلقائياً مع كل حفظ، وهذا الزر لأول نشر أو للتحديث اليدوي.</p>
+        <button type="button" id="pubCatBtn" onclick="publishPublicCatalog(true, true)" class="px-4 py-2.5 rounded-xl bg-[#EA8223] hover:bg-[#D26E14] text-white text-xs font-extrabold cursor-pointer">تحديث كتالوج العملاء الآن</button>
+        <div id="pubCatStatus" class="text-xs font-bold text-slate-500" style="margin-top:.55rem"></div>
+      </div>
+
+      <div class="pv-panel">
         <h2 class="pv-h2">الأدوات</h2>
         <span id="toolsToggleLabel" class="hidden"></span>
           <div id="toolsPanel" class="open">
@@ -5181,6 +5188,7 @@
           <button onclick="openPhotoFix()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>🖼️ استعادة الصور</span></button>
           <button onclick="openRestore()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>♻️ استرجاع من نسخة</span></button>
           <button onclick="openArchive()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>🗄️ أرشفة الحركات القديمة</span></button>
+          <button onclick="openChangePinModal()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"><span>🔒 الرقم السري</span></button>
           <button onclick="requestResetAll()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#E11D48] border border-rose-200 text-xs font-bold cursor-pointer"><span>تصفير البيانات</span></button></div>
       </div>
     </section>
@@ -5518,6 +5526,33 @@
   </div>
 
   <!-- ==================== حاوية الإشعارات (Toasts) ==================== -->
+  <!-- ===== نافذة الرقم السري (للتصفير وتعديل/حذف الحركات وتعديل الأصناف) ===== -->
+  <div id="pinModalBackdrop" class="fixed inset-0 z-[70] bg-[#141736]/70 flex items-center justify-center p-4 hidden" style="z-index:70">
+    <form onsubmit="submitPin(event)" class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl">
+      <h3 class="text-base font-extrabold text-[#262A5B]">🔒 أدخلي الرقم السري</h3>
+      <p id="pinReason" class="text-xs font-bold text-slate-500"></p>
+      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-center text-lg font-extrabold tracking-widest outline-none focus:border-[#262A5B]" dir="ltr">
+      <div id="pinError" class="text-xs font-extrabold text-[#E11D48] hidden">الرقم السري غير صحيح</div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-[#262A5B] text-white text-xs font-extrabold cursor-pointer">تأكيد</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="changePinBackdrop" class="hidden fixed inset-0 z-[70] bg-[#141736]/70 flex items-center justify-center p-4" style="z-index:70">
+    <form onsubmit="submitChangePin(event)" class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl">
+      <h3 class="text-base font-extrabold text-[#262A5B]">تغيير الرقم السري</h3>
+      <input type="password" id="cpOld" inputmode="numeric" placeholder="الرقم الحالي (الافتراضي 1234)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none" dir="ltr" required="">
+      <input type="password" id="cpNew" inputmode="numeric" placeholder="الرقم الجديد (4 أرقام على الأقل)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none" dir="ltr" required="">
+      <input type="password" id="cpNew2" inputmode="numeric" placeholder="تأكيد الرقم الجديد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none" dir="ltr" required="">
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeChangePinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">إلغاء</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-[#EA8223] text-white text-xs font-extrabold cursor-pointer">حفظ الرقم</button>
+      </div>
+    </form>
+  </div>
+
   <!-- ===== نافذة تعديل حركة ===== -->
   <div id="editMovementBackdrop" class="hidden fixed inset-0 z-50 bg-[#141736]/65 flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeEditMovement()">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden max-h-[92vh] overflow-y-auto">
@@ -6041,7 +6076,8 @@
       _switchTabImpl(tab);
     }
     function openProductModal(prodId) {
-      withPin(prodId ? 'تعديل صنف' : 'إضافة صنف جديد', () => _openProductModalImpl(prodId));
+      if (prodId) guardPin('تعديل صنف', () => _openProductModalImpl(prodId));
+      else _openProductModalImpl(prodId);
     }
     function exportStyledExcelXLSX() { withPin('تصدير ملف Excel (يحتوي التكلفة والأرباح)', () => _exportExcelImpl()); }
     function exportBackupJSON() { withPin('تصدير نسخة JSON', () => _exportBackupImpl()); }
@@ -7077,12 +7113,60 @@
     }
 
     function requirePin(reason, cb) { if (typeof cb === 'function') cb(); }
+
+    // ---- الرقم السري للعمليات الحساسة فقط: التصفير / تعديل أو حذف حركة / تعديل صنف ----
+    const PIN_SESSION_MS = 3 * 60 * 1000;          // بعد إدخاله صح تُفتح العمليات المحمية 3 دقائق (التصفير يطلبه دائماً)
+    let pinSessionUntil = 0, pinCallback = null, pinFails = 0, pinBlockedUntil = 0;
+    function guardPin(reason, cb, opts) {
+      const always = !!(opts && opts.always);
+      if (!always && Date.now() < pinSessionUntil) { cb(); return; }
+      pinCallback = () => { if (!always) pinSessionUntil = Date.now() + PIN_SESSION_MS; cb(); };
+      document.getElementById('pinReason').textContent = reason || '';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinModalBackdrop').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 50);
+    }
+    function closePinModal() { pinCallback = null; document.getElementById('pinModalBackdrop').classList.add('hidden'); }
+    function submitPin(e) {
+      e.preventDefault();
+      if (Date.now() < pinBlockedUntil) { showToast('محاولات كثيرة خاطئة — حاولي بعد نصف دقيقة.', 'warning'); return; }
+      if (hashPin(normPin(document.getElementById('pinInput').value)) === currentPinHash()) {
+        const cb = pinCallback; pinFails = 0;
+        document.getElementById('pinModalBackdrop').classList.add('hidden'); pinCallback = null;
+        if (typeof cb === 'function') cb();
+      } else {
+        if (++pinFails >= 5) { pinFails = 0; pinBlockedUntil = Date.now() + 30000; }
+        document.getElementById('pinError').classList.remove('hidden');
+        document.getElementById('pinInput').select();
+      }
+    }
+    function openChangePinModal() {
+      ['cpOld', 'cpNew', 'cpNew2'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('changePinBackdrop').classList.remove('hidden');
+    }
+    function closeChangePinModal() { document.getElementById('changePinBackdrop').classList.add('hidden'); }
+    async function submitChangePin(e) {
+      e.preventDefault();
+      const o = normPin(document.getElementById('cpOld').value);
+      const n = normPin(document.getElementById('cpNew').value);
+      const n2 = normPin(document.getElementById('cpNew2').value);
+      if (hashPin(o) !== currentPinHash()) { showToast('الرقم الحالي غير صحيح', 'error'); return; }
+      if (n.length < 4) { showToast('الرقم الجديد لازم 4 خانات على الأقل', 'warning'); return; }
+      if (n !== n2) { showToast('تأكيد الرقم غير مطابق', 'warning'); return; }
+      appSettings = { ...appSettings, pinHash: hashPin(n) };
+      pinSessionUntil = 0;
+      closeChangePinModal();
+      await persistAndSync(true);
+      showToast('🔒 تم تغيير الرقم السري ومزامنته على كل الأجهزة', 'success');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePinModal(); closeChangePinModal(); } });
     function requestResetAll() {
-      requirePin('تصفير كل الأصناف والحركات', () => openConfirmDialog(
+      guardPin('تصفير كل الأصناف والحركات', () => openConfirmDialog(
         'تصفير كل البيانات؟',
         `سيتم حذف جميع الأصناف (${products.length}) وجميع الحركات (${movements.length}) نهائياً ومزامنة ذلك على كل الأجهزة. يُنصح بتصدير نسخة JSON أولاً.`,
         async () => { products = []; movements = []; await persistAndSync(true); refreshAllViews(); }
-      ));
+      ), { always: true });
     }
 
     // ---- محرر الدفعات داخل نافذة الصنف ----
@@ -7783,6 +7867,85 @@
     /**
      * رفع البيانات إلى Firebase عبر REST API (PUT) على المسار provets_petshop_data/state.json
      */
+    // =========================================================================
+    // كتالوج العملاء العام (publicCatalog): بيانات عامة فقط — لا تكلفة ولا كميات ولا صلاحية ولا حركات
+    // =========================================================================
+    const PUBLIC_CATALOG_PATH = 'publicCatalog';
+    const PUBCAT_STATE_KEY = 'provets_pubcat_state_v1';
+    let _pubBusy = false, _pubAgain = false;
+    function buildPublicCatalog() {
+      const items = {};
+      (products || []).forEach(p => {
+        if (!p || !p.id || !p.name) return;
+        const it = {
+          id: String(p.id),
+          name: String(p.name),
+          category: String(p.category || ''),
+          sell: Number(p.sell) || 0,
+          inStock: Number(p.qty) > 0
+        };
+        if (p.subCategory && p.subCategory !== 'All') it.pet = String(p.subCategory);          // Cats | Dogs
+        if (Number(p.packWeight) > 0) { it.weight = Number(p.packWeight); it.unit = String(p.packUnit || ''); }
+        if (Number(p.promoPrice) > 0 && p.promoTo) {
+          it.promoPrice = Number(p.promoPrice);
+          if (p.promoFrom) it.promoFrom = String(p.promoFrom);
+          it.promoTo = String(p.promoTo);
+        }
+        if (p.photo) it.photo = String(p.photo);
+        items[it.id] = it;
+      });
+      return items;
+    }
+    function pubHash(s) { let x = 5381; for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return x + ':' + s.length; }
+    function updatePubCatStatus(msg) {
+      const el = document.getElementById('pubCatStatus'); if (!el) return;
+      if (msg) { el.textContent = msg; return; }
+      try {
+        const st = JSON.parse(localStorage.getItem(PUBCAT_STATE_KEY) || 'null');
+        el.textContent = st && st.ts ? `آخر نشر من هذا الجهاز: ${new Date(st.ts).toLocaleString('ar-EG')} — ${st.count} صنف` : 'لم يتم النشر من هذا الجهاز بعد.';
+      } catch (e) { el.textContent = ''; }
+    }
+    async function publishPublicCatalog(force, manual) {
+      if (!firebaseDbUrl || OFFLINE_TEST_MODE) { if (manual) showToast('المزامنة مع Firebase غير متصلة حالياً.', 'warning'); return false; }
+      if (_pubBusy) { _pubAgain = true; if (manual) showToast('جاري النشر… انتظري ثواني.', 'warning'); return false; }
+      const btn = document.getElementById('pubCatBtn');
+      _pubBusy = true; if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+      try {
+        const items = buildPublicCatalog();
+        const ids = Object.keys(items);
+        if (!ids.length && !manual) return false;   // لا ننشر كتالوج فارغاً تلقائياً (حماية من المسح بالخطأ)
+        const hashes = {}; ids.forEach(id => { hashes[id] = pubHash(JSON.stringify(items[id])); });
+        let prev = null; try { prev = JSON.parse(localStorage.getItem(PUBCAT_STATE_KEY) || 'null'); } catch (e) {}
+        const url = `${firebaseDbUrl}/${PUBLIC_CATALOG_PATH}.json`;
+        let res, changed;
+        if (force || !prev || prev.url !== firebaseDbUrl || !prev.h) {
+          res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ updatedAt: Date.now(), items }) });
+          changed = ids.length;
+        } else {
+          const patch = {};
+          ids.forEach(id => { if (prev.h[id] !== hashes[id]) patch['items/' + id] = items[id]; });
+          Object.keys(prev.h).forEach(id => { if (!(id in hashes)) patch['items/' + id] = null; });
+          changed = Object.keys(patch).length;
+          if (!changed) { if (manual) showToast('كتالوج العملاء محدّث بالفعل ✓', 'success'); updatePubCatStatus(); return true; }
+          patch.updatedAt = Date.now();
+          res = await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        localStorage.setItem(PUBCAT_STATE_KEY, JSON.stringify({ url: firebaseDbUrl, h: hashes, ts: Date.now(), count: ids.length }));
+        updatePubCatStatus();
+        if (manual) showToast(`✅ تم تحديث كتالوج العملاء (${ids.length} صنف${force ? '' : '، المتغيّر: ' + changed})`, 'success');
+        return true;
+      } catch (err) {
+        console.warn('publicCatalog publish failed:', err);
+        updatePubCatStatus('تعذر نشر الكتالوج — سيُعاد تلقائياً مع أول حفظ، أو اضغطي الزر مرة أخرى.');
+        if (manual) showToast('تعذر نشر كتالوج العملاء (تأكدي من الإنترنت وقواعد Firebase).', 'error');
+        return false;
+      } finally {
+        _pubBusy = false; if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+        if (_pubAgain) { _pubAgain = false; setTimeout(() => publishPublicCatalog(false, false), 300); }
+      }
+    }
+
     async function _pushImpl(stateObj, showToastMsg = false) {
       if (!firebaseDbUrl) return false;
       updateSyncBannerUI('syncing');
@@ -7810,6 +7973,7 @@
         pendingCloudSync = false;
         await saveBase();
         updateSyncBannerUI('connected');
+        publishPublicCatalog(false, false).catch(() => {});   // تحديث كتالوج العملاء تلقائياً بعد كل حفظ ناجح
         if (showToastMsg) {
           showToast('☁️ تم الحفظ والمزامنة مع جميع أجهزة Provets بنجاح', 'success');
         }
@@ -8974,7 +9138,7 @@
       const mov = movements.find(m => m.id === movId);
       if (!mov) return;
       const group = mov.pairId ? movements.filter(m => m.pairId === mov.pairId) : [mov];
-      requirePin('حذف حركة من سجل المخزن', () => openConfirmDialog(
+      guardPin('حذف حركة من سجل المخزن', () => openConfirmDialog(
         'تراجع / حذف الحركة وعكس الرصيد؟',
         group.length > 1
           ? `سيتم حذف عملية فتح الشيكارة بالكامل (${group.length} حركتين مرتبطتين) وإرجاع الرصيد والتكلفة كما كانت.`
@@ -9034,7 +9198,8 @@
       document.getElementById('emPriceGroup').classList.toggle('hidden', !showPrice);
       document.getElementById('emPriceLabel').textContent = isOut ? 'سعر البيع (ج.م)' : 'سعر الشراء — تكلفة الوحدة (ج.م)';
     }
-    function openEditMovement(id) {
+    function openEditMovement(id) { guardPin('تعديل حركة من سجل المخزن', () => _openEditMovementImpl(id)); }
+    function _openEditMovementImpl(id) {
       const m = movements.find(x => x.id === id); if (!m) return;
       if (!movIsEditable(m)) { showToast('حركات فتح الشيكارة لا تُعدَّل — استخدمي "تراجع" ثم أعيدي العملية.', 'warning'); return; }
       const prod = products.find(p => p.id === m.prodId);
@@ -9075,6 +9240,7 @@
 
     async function submitEditMovement(event) {
       event.preventDefault();
+      if (!(Date.now() < pinSessionUntil)) { guardPin('حفظ تعديل الحركة', () => submitEditMovement(event)); return; }
       const m = movements.find(x => x.id === document.getElementById('emMovId').value);
       if (!m) { closeEditMovement(); showToast('الحركة لم تعد موجودة.', 'warning'); return; }
       const old = JSON.parse(JSON.stringify(m));
@@ -9668,6 +9834,7 @@
       if (!isUnlocked()) { withPin('حفظ الصنف', () => saveProductForm(event)); return; }
       touchUnlock();
       const id = document.getElementById('editProdId').value;
+      if (id && !(Date.now() < pinSessionUntil)) { guardPin('حفظ تعديل الصنف', () => saveProductForm(event)); return; }
       const name = document.getElementById('prodNameInput').value.trim();
       const category = document.getElementById('prodCategoryInput').value;
       const subCategory = document.getElementById('prodSubCategoryInput').value;
@@ -10404,6 +10571,154 @@
         ];
 
         // =====================================================================
+        // ورقة: تكاليف الاستهلاك الداخلي للعيادة بالتفاصيل (Clinic Internal Consumption)
+        // =====================================================================
+        {
+          const NAVY = 'FF262A5B', ORANGE = 'FFEA8223', DORANGE = 'FFD26E14';
+          const thin = { style: 'thin', color: { argb: 'FFE2E8F0' } };
+          const box = { top: thin, bottom: thin, left: thin, right: thin };
+          const cu = movements.filter(m => m.reason === 'CLINIC_USE' && m.direction === 'OUT')
+            .map(m => ({ m, qty: Number(m.qty) || 0, cost: Number(m.totalCost) || ((Number(m.unitCost) || 0) * (Number(m.qty) || 0)) }))
+            .sort((a, b) => (String(a.m.date) + ' ' + (a.m.time || '')).localeCompare(String(b.m.date) + ' ' + (b.m.time || '')));
+          const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100, r3q = (v) => Math.round((Number(v) || 0) * 1000) / 1000;
+          const cuTotal = r2(cu.reduce((s, x) => s + x.cost, 0));
+          const cuQty = r3q(cu.reduce((s, x) => s + x.qty, 0));
+          const groupBy = (keyFn, labelFn) => {
+            const mp = new Map();
+            cu.forEach(x => {
+              const k = keyFn(x);
+              if (!mp.has(k)) mp.set(k, { key: k, label: labelFn(x), cat: x.m.prodCategory || '', n: 0, qty: 0, cost: 0, prods: new Set() });
+              const g = mp.get(k); g.n++; g.qty += x.qty; g.cost += x.cost; g.prods.add(x.m.prodId || x.m.prodName);
+            });
+            return [...mp.values()];
+          };
+          const fin = (arr) => arr.map(g => ({ ...g, cost: r2(g.cost), qty: r3q(g.qty) }));
+          const byCat = fin(groupBy(x => x.m.prodCategory || 'بدون قسم', x => x.m.prodCategory || 'بدون قسم')).sort((a, b) => b.cost - a.cost);
+          const byMonth = fin(groupBy(x => String(x.m.date).slice(0, 7), x => String(x.m.date).slice(0, 7))).sort((a, b) => a.key.localeCompare(b.key));
+          const byProd = fin(groupBy(x => x.m.prodId || x.m.prodName, x => x.m.prodName)).sort((a, b) => b.cost - a.cost);
+          const pct = (v) => cuTotal > 0 ? v / cuTotal : 0;
+
+          const wsCu = workbook.addWorksheet('استهلاك العيادة', { properties: { tabColor: { argb: DORANGE } } });
+          applyExcelSheetBanner(
+            workbook, wsCu, logoImageId,
+            'تكاليف الاستهلاك الداخلي للعيادة (Clinic Internal Consumption)',
+            `تاريخ الاستخراج: ${todayStr}  |  عدد الحركات: ${cu.length}  |  إجمالي التكلفة: ${formatMoney(cuTotal)} ج.م  |  محسوبة بسعر التكلفة وقت الصرف`,
+            'I'
+          );
+          wsCu.views = [{ rightToLeft: true, state: 'frozen', ySplit: 4 }];
+
+          let rn = 6;
+          const mk = (vals, h) => { const row = wsCu.getRow(rn++); row.values = vals; row.height = h || 22; return row; };
+          const mergeRow = (row, a, b) => wsCu.mergeCells(`${a}${row.number}:${b}${row.number}`);
+          const styleCells = (row, fn) => { for (let i = 1; i <= 9; i++) fn(row.getCell(i), i); };
+          const title = (text) => {
+            const row = mk([text], 28); mergeRow(row, 'A', 'I');
+            const c = row.getCell(1);
+            c.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: DORANGE } };
+            c.alignment = { horizontal: 'right', vertical: 'middle' };
+          };
+          const header = (labels, mergeBD) => {
+            const row = mk(labels, 28); if (mergeBD) mergeRow(row, 'B', 'D');
+            styleCells(row, (c) => {
+              c.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } };
+              c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              c.border = { bottom: { style: 'medium', color: { argb: ORANGE } }, left: { style: 'thin', color: { argb: 'FF3B4182' } }, right: { style: 'thin', color: { argb: 'FF3B4182' } } };
+            });
+          };
+          const body = (vals, idx, o) => {
+            const row = mk(vals, 23); if (o.mergeBD) mergeRow(row, 'B', 'D');
+            const bg = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+            styleCells(row, (c, i) => {
+              c.font = { name: 'Arial', size: 10, bold: (o.bold || []).includes(i), color: { argb: (o.bold || []).includes(i) ? NAVY : 'FF1E293B' } };
+              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+              c.border = box;
+              c.alignment = { horizontal: (o.right || []).includes(i) ? 'right' : 'center', vertical: 'middle', wrapText: true };
+              if (o.fmt && o.fmt[i]) c.numFmt = o.fmt[i];
+            });
+            return row;
+          };
+          const totalRow = (vals, o) => {
+            const row = mk(vals, 26); if (o.mergeBD) mergeRow(row, 'B', 'D');
+            styleCells(row, (c, i) => {
+              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } };
+              c.font = { name: 'Arial', size: 10, bold: true, color: { argb: i === o.hot ? ORANGE : 'FFFFFFFF' } };
+              c.alignment = { horizontal: 'center', vertical: 'middle' };
+              c.border = { top: { style: 'medium', color: { argb: ORANGE } } };
+              if (o.fmt && o.fmt[i]) c.numFmt = o.fmt[i];
+            });
+          };
+          const gap = () => { mk([], 10); };
+
+          if (!cu.length) {
+            title('لا توجد حركات استهلاك داخلي مسجّلة حتى الآن');
+          } else {
+            // 1) الملخص
+            title('① ملخص الاستهلاك الداخلي');
+            const first = cu[0].m.date, last = cu[cu.length - 1].m.date;
+            const summary = [
+              ['إجمالي تكلفة الاستهلاك الداخلي (ج.م)', cuTotal, '#,##0.00'],
+              ['عدد حركات الاستهلاك', cu.length, '0'],
+              ['إجمالي الكمية المستهلكة (قطعة / وحدة)', cuQty, '#,##0.###'],
+              ['عدد الأصناف المختلفة', byProd.length, '0'],
+              ['فترة الاستهلاك المسجّلة', `${first}  ←  ${last}`, '@'],
+              ['أعلى صنف استهلاكاً من حيث التكلفة', `${byProd[0].label}  (${formatMoney(byProd[0].cost)} ج.م)`, '@']
+            ];
+            summary.forEach((s, i) => {
+              const row = mk([s[0], '', '', '', s[1]], 26);
+              mergeRow(row, 'A', 'D'); mergeRow(row, 'E', 'I');
+              const a = row.getCell(1), v = row.getCell(5);
+              a.font = { name: 'Arial', size: 11, bold: true, color: { argb: NAVY } };
+              a.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF0F8' } };
+              a.alignment = { horizontal: 'right', vertical: 'middle' };
+              v.font = { name: 'Arial', size: i === 0 ? 14 : 11, bold: true, color: { argb: i === 0 ? DORANGE : 'FF1E293B' } };
+              v.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: i === 0 ? 'FFFFF7ED' : 'FFFFFFFF' } };
+              v.alignment = { horizontal: 'center', vertical: 'middle' };
+              v.numFmt = s[2];
+              [a, v].forEach(c => { c.border = box; });
+            });
+            gap();
+
+            // 2) حسب القسم
+            title('② التكلفة حسب القسم');
+            header(['م', 'القسم', '', '', 'عدد الحركات', 'إجمالي الكمية', '% من الإجمالي', 'إجمالي التكلفة (ج.م)', 'عدد الأصناف'], true);
+            byCat.forEach((g, i) => body([i + 1, g.label, '', '', g.n, g.qty, pct(g.cost), g.cost, g.prods.size], i, { mergeBD: true, bold: [2, 8], fmt: { 6: '#,##0.###', 7: '0.0%', 8: '#,##0.00' } }));
+            totalRow(['', 'الإجمالي', '', '', cu.length, cuQty, 1, cuTotal, byProd.length], { mergeBD: true, hot: 8, fmt: { 6: '#,##0.###', 7: '0.0%', 8: '#,##0.00' } });
+            gap();
+
+            // 3) حسب الشهر
+            title('③ التكلفة حسب الشهر');
+            header(['م', 'الشهر', '', '', 'عدد الحركات', 'إجمالي الكمية', '% من الإجمالي', 'إجمالي التكلفة (ج.م)', 'عدد الأصناف'], true);
+            byMonth.forEach((g, i) => body([i + 1, g.label, '', '', g.n, g.qty, pct(g.cost), g.cost, g.prods.size], i, { mergeBD: true, bold: [2, 8], fmt: { 6: '#,##0.###', 7: '0.0%', 8: '#,##0.00' } }));
+            totalRow(['', 'الإجمالي', '', '', cu.length, cuQty, 1, cuTotal, byProd.length], { mergeBD: true, hot: 8, fmt: { 6: '#,##0.###', 7: '0.0%', 8: '#,##0.00' } });
+            gap();
+
+            // 4) حسب الصنف
+            title('④ التكلفة حسب الصنف (الأعلى تكلفة أولاً)');
+            header(['م', 'اسم الصنف', '', '', 'القسم', 'إجمالي الكمية', 'متوسط تكلفة الوحدة', 'إجمالي التكلفة (ج.م)', '% من الإجمالي'], true);
+            byProd.forEach((g, i) => body([i + 1, g.label, '', '', g.cat, g.qty, g.qty > 0 ? r2(g.cost / g.qty) : 0, g.cost, pct(g.cost)], i, { mergeBD: true, right: [2], bold: [2, 8], fmt: { 6: '#,##0.###', 7: '#,##0.00', 8: '#,##0.00', 9: '0.0%' } }));
+            totalRow(['', 'الإجمالي', '', '', '', cuQty, '', cuTotal, 1], { mergeBD: true, hot: 8, fmt: { 6: '#,##0.###', 8: '#,##0.00', 9: '0.0%' } });
+            gap();
+
+            // 5) تفصيل كل حركة
+            title('⑤ تفصيل كل حركة استهلاك داخلي');
+            header(['م', 'التاريخ', 'الوقت', 'اسم الصنف', 'القسم', 'الكمية', 'تكلفة الوحدة', 'إجمالي التكلفة (ج.م)', 'ملاحظات / الحساب']);
+            cu.forEach((x, i) => {
+              const m = x.m;
+              body([i + 1, m.date, m.time || '', m.prodName, m.prodCategory || '', x.qty, Number(m.unitCost) || 0, r2(x.cost), (m.note || '') + (m.acct ? ' | حساب: ' + acctName(m) : '')], i,
+                { right: [4, 9], bold: [4, 8], fmt: { 6: '#,##0.###', 7: '#,##0.00', 8: '#,##0.00' } });
+            });
+            totalRow(['', 'إجمالي الاستهلاك الداخلي', '', '', '', cuQty, '', cuTotal, `${cu.length} حركة`], { hot: 8, fmt: { 6: '#,##0.###', 8: '#,##0.00' } });
+          }
+
+          wsCu.columns = [
+            { width: 7 }, { width: 14 }, { width: 11 }, { width: 38 }, { width: 22 },
+            { width: 14 }, { width: 17 }, { width: 19 }, { width: 38 }
+          ];
+        }
+
+        // =====================================================================
         // الورقة الثالثة: الأرباح وتقييم الأقسام (Profits & Category Breakdown)
         // =====================================================================
         const wsProf = workbook.addWorksheet('الأرباح والأقسام', {
@@ -10789,6 +11104,7 @@
         showToast('تعذر الحفظ — راجعي الحقل' + (label ? ' "' + label + '"' : '') + ': ' + (el.validationMessage || 'قيمة غير صحيحة'), 'warning');
       }, true);
     })();
+    try { updatePubCatStatus(); } catch (e) {}
     (function initOfflineTestUI() {
       try {
         if (OFFLINE_TEST_MODE) { const b = document.getElementById('pvTestBanner'); if (b) b.classList.remove('hidden'); }
