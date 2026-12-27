@@ -70,6 +70,7 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
 .price b.promo{color:var(--orange-d)}
 .price s{font-size:12px;font-weight:700;color:var(--mute)}
 .price span{font-size:11px;font-weight:800;color:var(--mute)}
+.origin{font-size:11px;font-weight:700;color:var(--mute)}
 .promo-until{font-size:10.5px;font-weight:700;color:var(--orange-d)}
 .act{padding:.2rem .6rem .65rem}
 .add{width:100%;min-height:42px;border:0;border-radius:12px;background:var(--orange);color:#fff;font-size:13.5px;font-weight:900;cursor:pointer}
@@ -77,6 +78,10 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
 .add:active{transform:translateY(1px)}
 .add:disabled{background:#F1F3F9;color:#A3A9BD;cursor:not-allowed}
 .add.done{background:var(--green)}
+.add.notify{background:#fff;color:var(--navy);border:1.5px solid var(--navy);font-size:12.5px}
+.add.notify:hover{background:var(--soft)}
+.note-delivery{margin:.55rem 0 0;padding:.55rem .7rem;border-radius:12px;background:#FFF7ED;color:#9A4A0B;font-size:12px;font-weight:700;line-height:1.7}
+.note-loc{margin:0 0 .6rem;padding:.55rem .7rem;border-radius:12px;background:var(--soft);color:var(--navy);font-size:12px;font-weight:800;line-height:1.7}
 .in-cart{font-size:11px;font-weight:800;color:var(--green-d);text-align:center;min-height:1.1em;margin-top:.25rem}
 .state{padding:3rem 1rem;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;font-weight:800;color:#64748B}
 .state button{margin-top:.8rem;padding:.55rem 1.2rem;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer}
@@ -167,6 +172,7 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
     <div class="sh-body">
       <div id="lines"></div>
       <div id="totalRow" class="total"><span>الإجمالي</span><strong id="grand"></strong></div>
+      <p id="deliveryNote" class="note-delivery">الإجمالي لا يشمل مصاريف التوصيل، وسيتم إبلاغك بها عبر واتساب عند تأكيد الطلب.</p>
       <form id="form" class="form" novalidate autocomplete="on">
         <div class="fld" id="f-name"><label for="cName">الاسم *</label><input id="cName" name="name" autocomplete="name" maxlength="60"><p class="err" hidden></p></div>
         <div class="fld" id="f-phone"><label for="cPhone">رقم الموبايل *</label><input id="cPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" maxlength="20" style="text-align:right"><p class="err" hidden></p></div>
@@ -175,6 +181,7 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
       </form>
     </div>
     <div class="sh-foot">
+      <p id="locNote" class="note-loc">📍 يرجى إرسال اللوكيشن (الموقع) على واتساب بعد إرسال الطلب.</p>
       <button id="send" class="wa" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.9 11.9 0 0012 0 12 12 0 001.7 17.9L0 24l6.3-1.6A12 12 0 0024 12a11.9 11.9 0 00-3.5-8.5zM12 21.9a9.9 9.9 0 01-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 1122 12a9.9 9.9 0 01-10 9.9zm5.4-7.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.1-.3.2-.6.1a8 8 0 01-2.4-1.5 9 9 0 01-1.7-2.1c-.2-.3 0-.5.1-.6l.4-.5.3-.5a.6.6 0 000-.5c-.1-.1-.7-1.7-1-2.3s-.5-.5-.7-.5h-.6a1.2 1.2 0 00-.9.4 3.7 3.7 0 00-1.1 2.7 6.4 6.4 0 001.3 3.4 14.6 14.6 0 005.6 4.9c2 .8 2.7.9 3.7.7a3.1 3.1 0 002-1.4 2.5 2.5 0 00.2-1.4c-.1-.1-.3-.2-.6-.3z"/></svg><span>إرسال الطلب عبر واتساب</span></button>
       <button id="clearCart" class="clear" type="button">تفريغ السلة</button>
     </div>
@@ -229,6 +236,7 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
         id: String(r.id), name: String(r.name), category: String(r.category || ''), sell: Number(r.sell) || 0,
         inStock: r.inStock === true, pet: r.pet ? String(r.pet) : '',
         weight: Number(r.weight) > 0 ? Number(r.weight) : 0, unit: r.unit ? String(r.unit) : '',
+        origin: r.origin ? String(r.origin).trim().slice(0, 40) : '',
         promoPrice: Number(r.promoPrice) > 0 ? Number(r.promoPrice) : 0,
         promoFrom: r.promoFrom ? String(r.promoFrom) : '', promoTo: r.promoTo ? String(r.promoTo) : '',
         photo: r.photo ? safeImg(String(r.photo)) : ''
@@ -290,12 +298,13 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
       const body = el('div', { class: 'body' }, [
         el('h3', { class: 'name', dir: 'auto', text: it.name }),
         it.weight ? el('span', { class: 'wt', text: money(it.weight) + (it.unit ? ' ' + it.unit : '') }) : null,
+        it.origin ? el('div', { class: 'origin', text: 'بلد المنشأ: ' + it.origin }) : null,
         price,
         promo ? el('div', { class: 'promo-until', text: 'العرض حتى ' + it.promoTo }) : null
       ]);
       const btn = it.inStock
         ? el('button', { type: 'button', class: 'add', 'data-id': it.id, text: '+ أضف للسلة', onclick: () => addToCart(it.id) })
-        : el('button', { type: 'button', class: 'add', disabled: '', text: 'غير متوفر' });
+        : el('button', { type: 'button', class: 'add notify', text: 'أبلغني عند التوفر', onclick: () => notifyWhenAvailable(it) });
       const act = el('div', { class: 'act' }, [btn, el('div', { class: 'in-cart', 'data-in': it.id })]);
       const card = el('article', { class: 'card' + (it.inStock ? '' : ' out'), 'data-id': it.id }, [pic, body, act]);
       cardEls[it.id] = card; frag.appendChild(card);
@@ -358,7 +367,7 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
   function renderSheet() {
     const box = $('lines'); box.textContent = '';
     const ls = cartLines();
-    $('totalRow').hidden = !ls.length; $('form').hidden = !ls.length; $('send').disabled = !ls.length; $('send').style.opacity = ls.length ? '' : '.5';
+    $('totalRow').hidden = !ls.length; $('deliveryNote').hidden = !ls.length; $('locNote').hidden = !ls.length; $('form').hidden = !ls.length; $('send').disabled = !ls.length; $('send').style.opacity = ls.length ? '' : '.5';
     if (!ls.length) { box.appendChild(el('div', { class: 'empty-cart', text: 'السلة فارغة — أضيفي منتجات من المتجر.' })); return; }
     ls.forEach(({ it, qty }) => {
       const unit = priceOf(it);
@@ -392,18 +401,22 @@ main{max-width:80rem;margin:0 auto;padding:.8rem .75rem calc(6.5rem + env(safe-a
   }
   function buildMessage(c) {
     const ls = cartLines(); const t = totals();
-    const rows = ls.map((l, i) => (i + 1) + ') ' + l.it.name + ' × ' + l.qty + ' = ' + money(priceOf(l.it) * l.qty) + ' ج.م');
+    const rows = ls.map((l) => l.qty + ' * ' + l.it.name);
     return ['مرحباً Provets Petshop 👋', 'أرغب في طلب المنتجات التالية:', '',
       '👤 الاسم: ' + c.name, '📱 الموبايل: ' + c.phone, '📍 العنوان: ' + c.addr, '',
-      '🛒 الطلب:', ...rows, '', '💰 الإجمالي: ' + money(t.sum) + ' ج.م'].concat(c.note ? ['', '📝 ملاحظات: ' + c.note] : []).join('\n');
+      '🛒 الطلب:', ...rows, '', '💰 الإجمالي: ' + money(t.sum) + ' ج.م (لا يشمل مصاريف التوصيل — تُحدد عبر واتساب)']
+      .concat(c.note ? ['', '📝 ملاحظات: ' + c.note] : [])
+      .concat(['', '📍 يرجى إرسال اللوكيشن هنا لتأكيد التوصيل']).join('\n');
   }
+  function waUrl(text) { return 'https://wa.me/' + String(CLINIC_WHATSAPP).replace(/\D/g, '') + '?text=' + encodeURIComponent(text); }
+  function openWhatsApp(text) { const a = el('a', { href: waUrl(text), target: '_blank', rel: 'noopener noreferrer' }); document.body.appendChild(a); a.click(); a.remove(); }
+  function notifyWhenAvailable(it) { openWhatsApp('أهلاً، أريد الاستفسار عن موعد توفر هذا الصنف: ' + it.name); }
   function sendOrder() {
     pruneCart(); renderCartBar(); renderSheet();
     if (!cartLines().length) return;
     const c = validate(); if (!c) return;
     lsSet(LS_CUST, { Name: c.name, Phone: $('cPhone').value.trim(), Addr: c.addr, Note: c.note });
-    const url = 'https://wa.me/' + String(CLINIC_WHATSAPP).replace(/\D/g, '') + '?text=' + encodeURIComponent(buildMessage(c));
-    const a = el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }); document.body.appendChild(a); a.click(); a.remove();
+    openWhatsApp(buildMessage(c));
     toast('تم فتح واتساب — أرسلي الرسالة لإتمام الطلب');
   }
 
